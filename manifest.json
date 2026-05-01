@@ -1,21 +1,28 @@
 {
-    "name": "CRM Visite e Ordini",
-    "short_name": "CRM",
-    "description": "Applicazione CRM per gestire visite e ordini",
+    "name": "CRM PWA · Bibbia del Venditore",
+    "short_name": "CRM PWA",
+    "description": "App offline per la gestione di visite, ordini e preventivi del commerciale d'officina, con simulatore canoni di locazione operativa BCC Rent&Lease.",
     "start_url": "./index.html",
+    "scope": "./",
     "display": "standalone",
+    "orientation": "any",
     "background_color": "#FFFFFF",
-    "theme_color": "#007bff",
+    "theme_color": "#2563eb",
+    "lang": "it",
+    "dir": "ltr",
+    "categories": ["business", "productivity"],
     "icons": [
         {
             "src": "./icons/icons_crm-192x192.png",
             "sizes": "192x192",
-            "type": "image/png"
+            "type": "image/png",
+            "purpose": "any"
         },
         {
             "src": "./icons/icons_crm-512x512.png",
             "sizes": "512x512",
-            "type": "image/png"
+            "type": "image/png",
+            "purpose": "any"
         }
     ]
 }
