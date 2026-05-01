@@ -19,7 +19,9 @@ Questo documento elenca **ogni** cambiamento applicato in questa release, con fi
 | 5 | `cc611f3` | feat(pdf) | Report noleggio PDF esteso (VR, finanziato, nota) |
 | 6 | `d1591d7` | feat(pwa) | Service worker versionato + banner aggiornamento |
 | 7 | `3ca76b5` | chore(manifest) | Manifest e meta iOS aggiornati |
-| 8+ | _seguenti_ | docs/style | README, CHANGELOG, REPORT, eventuale refresh CSS |
+| 8 | `7eead21` | docs | README, CHANGELOG, REPORT_MODIFICHE |
+| 9 | `dfdacc8` | style(css) | Design tokens (palette 2026, preparatorio) |
+| 10 | `1e54169` | style(css) | Refresh grafico completo (card, dark-mode pieno) |
 
 ---
 
@@ -190,9 +192,45 @@ Questo documento elenca **ogni** cambiamento applicato in questa release, con fi
 
 ---
 
-## 9. (Opzionale) `style(css)` — Refresh grafico
+## 9. `style(css)` — Design tokens preparatori (`dfdacc8`)
 
-In sospeso al momento di questa stesura: il prompt prevede uno step preparatorio (sole variabili CSS / palette) seguito dal refactor pieno solo dopo conferma utente. Il riferimento di palette è in PROMPT_CLAUDE_CODE.md §2.D.
+**File**: `styles.css`, blocco aggiunto in cima.
+
+**Modifiche**: introdotto `:root { --color-primary: #2563eb; ... }` con
+13 token (palette, layout, misure, transizioni) e l'override
+`body.dark-mode { ... }` con i corrispettivi notte. **Nessun selettore
+esistente li consuma in questo commit** — è puramente preparatorio,
+così è banale verificare la direzione/scartarla con un `git revert`
+prima di passare al refactor pieno.
+
+---
+
+## 10. `style(css)` — Refresh grafico completo (`1e54169`)
+
+**File**: `styles.css` (riscritto), `index.html` (1 riga), `app.js` (handler modale).
+
+**`styles.css`**:
+- Tutti i selettori esistenti ora consumano i token via `var()`.
+- Le vecchie regole hardcoded `body.dark-mode {background-color:#1e1e1e; ...}` sono state rimpiazzate dai token, quindi ora la dark-mode copre anche `.modal-content`, `.totals-section`, `.results`, badge.
+- `.table-container` e `.totals-section` diventano card con bordo soft, shadow leggera e radius 10px.
+- `.noleggio-container` card premium: gradient + bordo blu sinistro 4px + `.noleggio-badge` ("✅ Coefficienti BCC · Aprile 2026").
+- Tabelle: **rimosso `min-width: 600px`** globale (scrollbar inutile su mobile); scroll resta gestito dal container con `overflow-x: auto`. Aggiunte righe alternate e hover row.
+- Bottoni: padding `10×16`, font-weight 600, transizioni fluide, focus-ring blu, micro-translate al click. Primary per save/load/export/print, success per add/pdf/noleggio, warning per `#notifyBtn`.
+- Form input: border-radius 8px, focus-ring coerente.
+- Modal: backdrop scuro con blur 2px, max-width 520, shadow alta, label muted sopra il campo.
+- Mobile breakpoints rivisti (768/480) senza scroll forzato globale.
+
+**`index.html`**: aggiunto `<span class="noleggio-badge">Coefficienti BCC · Aprile 2026</span>` nella card del simulatore. Nessun id toccato.
+
+**`app.js`**: due listener globali per il modale "Aggiungi cliente":
+- `keydown` Escape → `closeAddClientModal()`
+- `click` sul backdrop (non su `.modal-content`) → `closeAddClientModal()`
+Niente focus-trap (richiederebbe più codice e non è strettamente richiesto).
+
+**Test manuale**:
+- Aprire/chiudere il modale "Aggiungi Cliente" con ESC e con click fuori.
+- Toggle dark mode → tutta l'interfaccia (compreso modale, simulatore, totali) cambia colore in modo coerente.
+- Su mobile (≤480px): nessuna scrollbar inutile sul corpo pagina.
 
 ---
 
