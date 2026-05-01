@@ -1,0 +1,6 @@
+
+# --- Aggiunti da setup_workspace.sh ---
+.DS_Store
+_backup/
+*.bak
+*_old.*

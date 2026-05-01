@@ -3,9 +3,14 @@
 <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-    <meta name="theme-color" content="#007bff"/>
-    <title>Gestione Visite, Ordini e Preventivi</title>
+    <meta name="theme-color" content="#007AFF"/>
+    <meta name="description" content="CRM PWA per la gestione di visite, ordini e preventivi del commerciale d'officina, con simulatore canoni di locazione operativa BCC Rent&amp;Lease.">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="CRM PWA">
+    <title>CRM PWA · Bibbia del Venditore</title>
     <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./icons/icons_crm-192x192.png">
     <link rel="stylesheet" href="./styles.css">
     <!-- Inclusione delle librerie XLSX e JSPDF -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
@@ -14,23 +19,41 @@
     <script src="./app.js" defer></script>
 </head>
 <body>
+    <div id="updateBanner" class="hidden no-print" role="status" aria-live="polite"
+         style="display:none; position:sticky; top:0; left:0; right:0; z-index:9999;
+                background:#007AFF; color:#fff; padding:11px 18px; text-align:center;
+                font-weight:600; font-size:0.92rem; letter-spacing:-0.01em;
+                box-shadow:0 4px 16px rgba(0,0,0,.18);
+                align-items:center; justify-content:center; gap:14px;
+                font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Roboto,sans-serif;">
+        <span>È disponibile una nuova versione dell'app.</span>
+        <button type="button" onclick="reloadForUpdate()"
+                style="background:#fff; color:#007AFF; border:none; padding:6px 14px;
+                       border-radius:999px; font-weight:600; cursor:pointer; font-size:0.85rem;">Ricarica ora</button>
+    </div>
+
     <button id="notifyBtn" class="no-print">Abilita notifiche</button>
 
     <div style="width: 100%; max-width: 1200px;">
-        <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;">
-            <button onclick="saveVisitData()" class="save-btn no-print">Salva Visita/Ordine</button>
-            <button onclick="loadVisitData()" class="load-btn no-print">Richiama Visite</button>
-            <button onclick="exportToExcel()" class="export-btn no-print">Esporta in Excel</button>
-            <button onclick="exportToCSVForMyMaps()" class="export-btn no-print">Esporta per My Maps</button>
-            <button onclick="printVisitsTable()" class="print-btn no-print">Stampa Tabella</button>
-            <button onclick="exportVisitsToJSON()" class="export-btn no-print">Esporta Visite in JSON</button>
+        <nav class="toolbar-row no-print" aria-label="Azioni principali">
+            <button onclick="saveVisitData()" class="save-btn toolbar-btn toolbar-btn--primary">Salva visita</button>
+            <span class="toolbar-divider" aria-hidden="true"></span>
+            <button onclick="loadVisitData()" class="load-btn toolbar-btn">Richiama</button>
+            <button onclick="exportToExcel()" class="export-btn toolbar-btn">Excel</button>
+            <button onclick="exportToCSVForMyMaps()" class="export-btn toolbar-btn">My Maps</button>
+            <button onclick="exportVisitsToJSON()" class="export-btn toolbar-btn">Esporta JSON</button>
             <input type="file" id="importJSONFile" class="no-print" style="display:none;" accept=".json" onchange="importVisitsFromJSON(event)">
-            <button onclick="document.getElementById('importJSONFile').click()" class="export-btn no-print">Importa Visite da JSON</button>
-        </div>
+            <button onclick="document.getElementById('importJSONFile').click()" class="export-btn toolbar-btn">Importa JSON</button>
+            <button onclick="printVisitsTable()" class="print-btn toolbar-btn">Stampa</button>
+        </nav>
 
-        <div style="text-align: center; margin: 20px;">
-            <label>
-                <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode()"> Abilita Modalità Scura
+        <div class="darkmode-row">
+            <label class="ios-switch" for="darkModeToggle">
+                <span class="ios-switch__label">Modalità scura</span>
+                <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode()">
+                <span class="ios-switch__track" aria-hidden="true">
+                    <span class="ios-switch__thumb"></span>
+                </span>
             </label>
         </div>
 
@@ -41,7 +64,7 @@
             <input type="date" id="endDate">
         </div>
 
-        <div class="table-container" id="printableTable">
+        <div class="table-container table-responsive" id="printableTable">
             <table id="savedVisitsTable">
                 <thead>
                     <tr>
@@ -275,6 +298,7 @@
         </div>
 
         <div class="table-container noleggio-container">
+            <span class="noleggio-badge">Coefficienti BCC · Aprile 2026</span>
             <h1>Simulatore Calcolo Canoni Locazione</h1>
             <div class="input-group" style="display: flex; gap: 10px; flex-wrap: wrap;">
                 <label for="importo">Inserisci importo (o usa il totale del preventivo):</label>
@@ -292,12 +316,24 @@
                     <option value="60">60 mesi</option>
                 </select>
             </div>
+            <div class="input-group" style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px;">
+                <label for="modalitaCanone">Modalità canone:</label>
+                <select id="modalitaCanone" style="flex: 1; padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
+                    <option value="mensile" selected>Mensile</option>
+                    <option value="trimestrale">Trimestrale</option>
+                </select>
+            </div>
             <button class="noleggio-button no-print" onclick="calcola()" style="width: 100%; margin-top: 10px;">Calcola</button>
             <div class="results">
-                <p>Rata mensile: <span id="rataMensile">0,00 €</span></p>
+                <p><span id="labelRata">Rata mensile:</span> <span id="rataMensile">0,00 €</span></p>
                 <p>Spese di contratto: <span id="speseContratto">0,00 €</span></p>
                 <p>Costo giornaliero: <span id="costoGiornaliero">0,00 €</span></p>
                 <p>Costo orario: <span id="costoOrario">0,00 €</span></p>
+                <hr style="border:none; border-top:1px solid #e0e0e0; margin:10px 0;">
+                <p>Fascia applicata: <span id="fasciaApplicata">—</span></p>
+                <p>VR (Valore di Riacquisto): <span id="vrPercDisplay">—</span> · <span id="vrValoreDisplay">0,00 €</span></p>
+                <p>Importo finanziato: <span id="importoFinanziato">0,00 €</span></p>
+                <p style="font-size: 0.85em; color: #666; margin-top: 8px;"><em id="notaTecnica">Coefficienti aggiornati ad Aprile 2026 — allineati al simulatore BCC (scostamenti minimi dovuti ad arrotondamenti Excel)</em></p>
             </div>
         </div>
 
@@ -372,13 +408,5 @@
         </div>
     </div>
 
-    <script>
-        // Richiama la funzione JavaScript di app.js dopo il caricamento
-        // Tutti gli script necessari sono inclusi con defer
-    </script>
-</body>
-</html>
-  <!-- Collegamento a file JavaScript esterno -->
-  <script src="./app.js"></script>
 </body>
 </html>

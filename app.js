@@ -718,53 +718,103 @@ function updateNoteWithDestination() {
     }
 }
 
-function calcola() {
-    let importoInput = document.getElementById("importo").value;
-    let importo = parseEuropeanFloat(importoInput);
-    if (importo === 0 || isNaN(importo)) {
-        alert("Inserisci un importo valido per il calcolo del noleggio!");
-        return; 
-    }
+// ============================================================
+//  COEFFICIENTI NOLEGGIO BCC — Aprile 2026
+//  Fonte: Rel01_noleggio Release 02 / COEFFICIENTI_AGGIORNATI.md
+// ============================================================
 
-    let durata = parseInt(document.getElementById("durata").value);
-    let rataMensile = 0;
-    let speseContratto = 0;
+const NOTA_SIM = "Coefficienti aggiornati ad Aprile 2026 — allineati al simulatore BCC (scostamenti minimi dovuti ad arrotondamenti Excel)";
 
-    if (importo < 5001) {
-        speseContratto = 75;
-    } else if (importo < 10001) {
-        speseContratto = 100;
-    } else if (importo < 25001) {
-        speseContratto = 150;
-    } else if (importo < 50001) {
-        speseContratto = 225;
-    } else {
-        speseContratto = 300;
-    }
-
-    const coefficienti = {
-    5000:   { 12: 0.081123, 18: 0.058239, 24: 0.045554, 36: 0.032359, 48: 0.025445, 60: 0.021358 },
-    15000:  { 12: 0.081433, 18: 0.058341, 24: 0.045535, 36: 0.032207, 48: 0.025213, 60: 0.021074 },
-    25000:  { 12: 0.081280, 18: 0.058195, 24: 0.045392, 36: 0.032065, 48: 0.025068, 60: 0.020926 },
-    50000:  { 12: 0.080770, 18: 0.057710, 24: 0.044915, 36: 0.031592, 48: 0.024588, 60: 0.020437 },
-    100000: { 12: 0.080744, 18: 0.057686, 24: 0.044891, 36: 0.031568, 48: 0.024564, 60: 0.020413 }
+const VR_PERCENT_BY_DURATION = {
+    12: 10, 18: 5, 24: 3, 36: 1, 48: 1, 60: 1
 };
 
-    for (let maxImporto in coefficienti) {
-        if (importo <= maxImporto) {
-            rataMensile = importo * coefficienti[maxImporto][durata];
-            break;
-        }
+const BCC_COEFFICIENTS_BY_BAND = {
+    5000:   { 12: 0.082439, 18: 0.059311, 24: 0.046504, 36: 0.033168, 48: 0.026190, 60: 0.022041 },
+    15000:  { 12: 0.082877, 18: 0.059535, 24: 0.046604, 36: 0.033134, 48: 0.026076, 60: 0.021877 },
+    25000:  { 12: 0.082722, 18: 0.059386, 24: 0.046458, 36: 0.032988, 48: 0.025928, 60: 0.021725 },
+    50000:  { 12: 0.082206, 18: 0.058894, 24: 0.045973, 36: 0.032505, 48: 0.025436, 60: 0.021223 },
+    100000: { 12: 0.081133, 18: 0.058065, 24: 0.045278, 36: 0.031946, 48: 0.024944, 60: 0.020769 },
+    999999: { 12: 0.080166, 18: 0.057338, 24: 0.044682, 36: 0.031485, 48: 0.024553, 60: 0.020418 }
+};
+
+const BCC_COEFFICIENTS_TRIMESTRALE_BY_BAND = {
+    5000:   { 12: 0.249396, 18: 0.179481, 24: 0.140769, 36: 0.100456, 48: 0.079369, 60: 0.066831 },
+    15000:  { 12: 0.250586, 18: 0.180065, 24: 0.141003, 36: 0.100309, 48: 0.078996, 60: 0.066313 },
+    25000:  { 12: 0.250062, 18: 0.179579, 24: 0.140533, 36: 0.099851, 48: 0.078534, 60: 0.065844 },
+    50000:  { 12: 0.248319, 18: 0.177965, 24: 0.138973, 36: 0.098329, 48: 0.077003, 60: 0.064293 },
+    100000: { 12: 0.244988, 18: 0.175398, 24: 0.136824, 36: 0.096607, 48: 0.075493, 60: 0.062902 },
+    999999: { 12: 0.242013, 18: 0.173163, 24: 0.134995, 36: 0.095197, 48: 0.074297, 60: 0.061830 }
+};
+
+function getBandLimit(importo) {
+    const bands = Object.keys(BCC_COEFFICIENTS_BY_BAND).map(Number).sort((a, b) => a - b);
+    for (const b of bands) if (importo <= b) return b;
+    return bands[bands.length - 1];
+}
+
+function getSpeseContratto(importo) {
+    if (importo < 5001)  return 75;
+    if (importo < 10001) return 100;
+    if (importo < 25001) return 150;
+    if (importo < 50001) return 225;
+    return 300;
+}
+
+function getRata(importo, durataMesi, modalita) {
+    const table = (modalita === "trimestrale")
+        ? BCC_COEFFICIENTS_TRIMESTRALE_BY_BAND
+        : BCC_COEFFICIENTS_BY_BAND;
+    const band = getBandLimit(importo);
+    const coeff = (table[band] && table[band][durataMesi]) || 0;
+    return { rata: importo * coeff, band, coeff };
+}
+
+function getVR(importo, durataMesi) {
+    const perc = VR_PERCENT_BY_DURATION[durataMesi] || 0;
+    return { perc, valore: Math.round(importo * (perc / 100) * 100) / 100 };
+}
+
+function formatBandLabel(band) {
+    return (band >= 999999) ? "oltre 100.000 €" : "fino a " + formatNumber(band) + " €";
+}
+
+function calcola() {
+    const importoInput = document.getElementById("importo").value;
+    const importo = parseEuropeanFloat(importoInput);
+    if (importo === 0 || isNaN(importo)) {
+        alert("Inserisci un importo valido per il calcolo del noleggio!");
+        return;
     }
 
-    document.getElementById("rataMensile").textContent = formatNumber(rataMensile) + " €";
+    const durata = parseInt(document.getElementById("durata").value);
+    const modalitaEl = document.getElementById("modalitaCanone");
+    const modalita = modalitaEl ? modalitaEl.value : "mensile";
+
+    const { rata, band } = getRata(importo, durata, modalita);
+    const speseContratto = getSpeseContratto(importo);
+    const vr = getVR(importo, durata);
+    const importoFinanziato = importo - vr.valore;
+
+    const labelRata = (modalita === "trimestrale") ? "Rata trimestrale" : "Rata mensile";
+    document.getElementById("labelRata").textContent = labelRata + ":";
+    document.getElementById("rataMensile").textContent = formatNumber(rata) + " €";
     document.getElementById("speseContratto").textContent = formatNumber(speseContratto) + " €";
 
-    let costoGiornaliero = rataMensile / 22;
-    let costoOrario = costoGiornaliero / 8;
+    // Costo giornaliero/orario calcolati su base mensile equivalente
+    // (per coerenza con i preventivi precedenti)
+    const rataEquivalenteMensile = (modalita === "trimestrale") ? rata / 3 : rata;
+    const costoGiornaliero = rataEquivalenteMensile / 22;
+    const costoOrario = costoGiornaliero / 8;
 
     document.getElementById("costoGiornaliero").textContent = formatNumber(costoGiornaliero) + " €";
     document.getElementById("costoOrario").textContent = formatNumber(costoOrario) + " €";
+
+    document.getElementById("fasciaApplicata").textContent = formatBandLabel(band);
+    document.getElementById("vrPercDisplay").textContent = vr.perc + "%";
+    document.getElementById("vrValoreDisplay").textContent = formatNumber(vr.valore) + " €";
+    document.getElementById("importoFinanziato").textContent = formatNumber(importoFinanziato) + " €";
+    document.getElementById("notaTecnica").textContent = NOTA_SIM;
 }
 
 function saveVisitData() {
@@ -1232,27 +1282,59 @@ async function generatePDF() {
         doc.setFontSize(14);
         doc.text("Report del Noleggio", 10, startY);
 
-        const rataMensile = document.getElementById("rataMensile").textContent || "0,00 €";
+        const rataValore = document.getElementById("rataMensile").textContent || "0,00 €";
+        const labelRataNode = document.getElementById("labelRata");
+        const labelRata = labelRataNode ? labelRataNode.textContent.replace(/:$/, "").trim() : "Rata mensile";
         const speseContratto = document.getElementById("speseContratto").textContent || "0,00 €";
         const costoGiornaliero = document.getElementById("costoGiornaliero").textContent || "0,00 €";
         const costoOrario = document.getElementById("costoOrario").textContent || "0,00 €";
         const durata = document.getElementById("durata").value || "0";
+        const modalitaEl = document.getElementById("modalitaCanone");
+        const modalita = modalitaEl ? (modalitaEl.value === "trimestrale" ? "Trimestrale" : "Mensile") : "Mensile";
+        const fasciaApplicata = (document.getElementById("fasciaApplicata") || {}).textContent || "—";
+        const vrPerc = (document.getElementById("vrPercDisplay") || {}).textContent || "—";
+        const vrValore = (document.getElementById("vrValoreDisplay") || {}).textContent || "0,00 €";
+        const importoFinanziato = (document.getElementById("importoFinanziato") || {}).textContent || "0,00 €";
 
         doc.autoTable({
             startY: startY + 10,
-            head: [["Durata", "Rata Mensile", "Spese Contratto", "Costo Giornaliero", "Costo Orario"]],
+            head: [["Durata", "Modalità", "Fascia applicata", labelRata, "Spese Contratto"]],
             body: [
-                [durata + " mesi", rataMensile, speseContratto, costoGiornaliero, costoOrario]
+                [durata + " mesi", modalita, fasciaApplicata, rataValore, speseContratto]
             ],
             styles: { fontSize: 10 },
             columnStyles: {
                 0: { halign: 'left' },
+                1: { halign: 'left' },
+                2: { halign: 'left' },
+                3: { halign: 'right' },
+                4: { halign: 'right' },
+            },
+        });
+
+        doc.autoTable({
+            startY: doc.lastAutoTable.finalY + 4,
+            head: [["VR %", "VR €", "Importo finanziato", "Costo giornaliero", "Costo orario"]],
+            body: [
+                [vrPerc, vrValore, importoFinanziato, costoGiornaliero, costoOrario]
+            ],
+            styles: { fontSize: 10 },
+            columnStyles: {
+                0: { halign: 'right' },
                 1: { halign: 'right' },
                 2: { halign: 'right' },
                 3: { halign: 'right' },
                 4: { halign: 'right' },
             },
         });
+
+        const notaY = doc.lastAutoTable.finalY + 6;
+        doc.setFontSize(8);
+        doc.setTextColor(110, 110, 110);
+        const notaWrapped = doc.splitTextToSize(NOTA_SIM, 270);
+        doc.text(notaWrapped, 10, notaY);
+        doc.setTextColor(0, 0, 0);
+        doc.setFontSize(10);
 
         addFooter();
     }
@@ -1394,796 +1476,61 @@ function updateClientField(clientId, field, newValue) {
     }
 }
 
-// Funzione per aggiornare la nota con il luogo di destinazione
-function updateNoteWithDestination() {
-    const destinationPlace = document.getElementById('destinationPlace').value.trim();
-    const orderNoteElement = document.getElementById('orderNote');
-    let orderNote = orderNoteElement.value;
+// ============================================================
+//  Service Worker registration + banner aggiornamento
+// ============================================================
 
-    // Rimuovi eventuale precedente "Luogo di destinazione"
-    orderNote = orderNote.replace(/^Luogo di destinazione: .+?\n/, '');
-
-    if (destinationPlace) {
-        const prefix = `Luogo di destinazione: ${destinationPlace}\n`;
-        orderNoteElement.value = prefix + orderNote;
-    } else {
-        orderNoteElement.value = orderNote;
-    }
+function showUpdateBanner() {
+    const banner = document.getElementById("updateBanner");
+    if (!banner) return;
+    banner.classList.remove("hidden");
+    banner.style.display = "flex";
 }
 
-// Corretto: parseEuropeanFloat rimuove tutti i punti e sostituisce la virgola con il punto
-function parseEuropeanFloat(value) {
-    if (!value) return 0;
-
-    // Rimuove simbolo euro e spazi
-    value = value.replace(/€/g, '').replace(/\s/g, '');
-
-    // Rimuove tutti i punti (separatori delle migliaia) e sostituisce la virgola con il punto (decimale)
-    value = value.replace(/\./g, '').replace(',', '.');
-
-    const parsed = parseFloat(value);
-    return isNaN(parsed) ? 0 : parsed;
+function hideUpdateBanner() {
+    const banner = document.getElementById("updateBanner");
+    if (!banner) return;
+    banner.classList.add("hidden");
+    banner.style.display = "none";
 }
 
-// Funzione per calcolare i totali
-function calculateTotals() {
-    let totaleArticoli = 0;
-    let trasportoForfait = parseEuropeanFloat(document.getElementById('trasportoForfait').value) || 0;
-    let installazioneForfait = parseEuropeanFloat(document.getElementById('installazioneForfait').value) || 0;
-
-    document.querySelectorAll('#itemsTable tbody tr').forEach(row => {
-        const totalPriceElem = row.querySelector('.article-total-price');
-        const totalPrice = parseEuropeanFloat(totalPriceElem.value) || 0;
-        totaleArticoli += totalPrice;
+function registerServiceWorker() {
+    if (!("serviceWorker" in navigator)) return;
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch((err) => {
+            console.warn("[SW] registrazione fallita:", err);
+        });
+        navigator.serviceWorker.addEventListener("message", (evt) => {
+            if (evt.data && evt.data.type === "APP_UPDATED") showUpdateBanner();
+        });
     });
-
-    let totaleIncluso = totaleArticoli + trasportoForfait + installazioneForfait;
-
-    document.getElementById('totalArticlesValue').textContent = formatEuro(totaleArticoli);
-
-    if (trasportoForfait > 0) {
-        document.getElementById('trasportoForfaitDisplay').classList.remove('hidden');
-        document.getElementById('trasportoForfaitValue').textContent = formatEuro(trasportoForfait);
-    } else {
-        document.getElementById('trasportoForfaitDisplay').classList.add('hidden');
-    }
-
-    if (installazioneForfait > 0) {
-        document.getElementById('installazioneForfaitDisplay').classList.remove('hidden');
-        document.getElementById('installazioneForfaitValue').textContent = formatEuro(installazioneForfait);
-    } else {
-        document.getElementById('installazioneForfaitDisplay').classList.add('hidden');
-    }
-
-    if (trasportoForfait > 0 || installazioneForfait > 0) {
-        document.getElementById('totaleInclusoDisplay').classList.remove('hidden');
-        document.getElementById('totaleInclusoValue').textContent = formatEuro(totaleIncluso);
-    } else {
-        document.getElementById('totaleInclusoDisplay').classList.add('hidden');
-    }
 }
 
-// Aggiornamento dei righi in base alle impostazioni dei prodotti
-function updateRowsFromProductSettings() {
-    document.querySelectorAll('#itemsTable tbody tr').forEach(row => {
-        const code = row.querySelector('.article-code').value.trim();
-        const product = products.find(p => p.code === code);
-
-        if (product) {
-            const trasportoField = row.querySelector('.article-trasporto');
-            const installazioneField = row.querySelector('.article-installazione');
-
-            if (shouldPopulateTrasportoFromProduct()) {
-                trasportoField.value = formatEuro(product.trasporto);
-            } else {
-                trasportoField.value = '';
-            }
-
-            if (shouldPopulateInstallazioneFromProduct()) {
-                installazioneField.value = formatEuro(product.installazione);
-            } else {
-                installazioneField.value = '';
-            }
-
-            calculateTotal(trasportoField);
-        }
-    });
-
-    calculateTotals();
+function reloadForUpdate() {
+    hideUpdateBanner();
+    if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.controller.postMessage({ type: "SKIP_WAITING" });
+    }
+    window.location.reload();
 }
 
-// Funzione per generare il PDF
-async function generatePDF() {
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+registerServiceWorker();
 
-    let currentPage = 1;
+// ============================================================
+//  Modale "Aggiungi cliente": ESC + click outside per chiudere
+// ============================================================
 
-    const addLogo = (doc, yOffset = 10) => {
-        if (logoDataURL) {
-            const logoX = 10; 
-            const logoY = yOffset; 
-            const logoWidthAdjusted = 50; 
-            const logoHeightAdjusted = (logoHeight / logoWidth) * logoWidthAdjusted; 
-            doc.addImage(logoDataURL, 'PNG', logoX, logoY, logoWidthAdjusted, logoHeightAdjusted);
-            return logoY + logoHeightAdjusted + 10; 
-        }
-        return yOffset;
-    };
-
-    const addFooter = () => {
-        doc.setFontSize(8);
-        doc.text("I Prezzi sono al netto di IVA del 22%", 10, 200);
-        doc.text(`Pagina ${currentPage}`, 270, 200);
-    };
-
-    const includeSconto = document.getElementById('includeSconto').checked;
-    const includeTrasporto = document.getElementById('includeTrasporto').checked;
-    const includeInstallazione = document.getElementById('includeInstallazione').checked;
-    const includePrezzoNetto = document.getElementById('includePrezzoNetto').checked;
-    const includeImagesLinks = document.getElementById('includeImagesLinks').checked;
-    const noleggioCheckbox = document.getElementById('noleggioCheckbox').checked;
-
-    let startY = addLogo(doc);
-
-    doc.setFontSize(14);
-    const title = document.getElementById('isPreventivo').checked ? "Scheda Preventivo" : "Scheda Ordine";
-    doc.text(title, 10, startY);
-    doc.setFontSize(12);
-    startY += 10;
-    doc.text(`Data: ${document.getElementById('orderDate').value || '-'}`, 10, startY);
-    doc.text(`Riferimento: ${document.getElementById('referenceNumber').value || '-'}`, 10, startY + 10);
-    doc.text(`Pagamento: ${document.getElementById('paymentTerms').value || '-'}`, 10, startY + 20);
-
-    // Numero Preventivo e Validità
-    doc.text(`Numero Preventivo: ${document.getElementById('numeroPreventivo').value || '-'}`, 10, startY + 30);
-    doc.text(`Validità (giorni): ${document.getElementById('validitaPreventivo').value || '-'}`, 10, startY + 40);
-
-    // Aggiungi Nota dell'Ordine
-    const orderNote = document.getElementById('orderNote').value.trim();
-    if (orderNote) {
-        doc.text(`Nota: ${orderNote}`, 10, startY + 50);
-        startY += 10;
+window.addEventListener("keydown", (evt) => {
+    if (evt.key !== "Escape") return;
+    const modal = document.getElementById("addClientModal");
+    if (modal && modal.style.display === "block") {
+        closeAddClientModal();
     }
+});
 
-    const clientDetailsRows = document.querySelectorAll("#clientDetailsTableBody tr");
-    if (clientDetailsRows.length > 0) {
-        const tableData = Array.from(clientDetailsRows).map(row => {
-            return Array.from(row.cells).map(cell => {
-                const input = cell.querySelector('input');
-                return input ? input.value : cell.textContent;
-            });
-        });
-        doc.autoTable({
-            startY: startY + 60, // Adjusted Y position to account for order note
-            head: [["Nome Azienda", "Indirizzo", "Città", "Provincia", "Regione", "CAP", "Telefono", "Cellulare", "Email", "Sito Web", "Cod.Cliente", "Pagamento"]],
-            body: tableData,
-            styles: { fontSize: 8 },
-            columnStyles: {
-                0: { halign: 'left' },
-                1: { halign: 'left' },
-                2: { halign: 'left' },
-                3: { halign: 'left' },
-                4: { halign: 'left' },
-                5: { halign: 'left' },
-                6: { halign: 'left' },
-                7: { halign: 'left' },
-                8: { halign: 'left' },
-                9: { halign: 'left' },
-                10: { halign: 'left' },
-                11: { halign: 'left' },
-            },
-        });
+window.addEventListener("click", (evt) => {
+    const modal = document.getElementById("addClientModal");
+    if (modal && evt.target === modal) {
+        closeAddClientModal();
     }
-
-    addFooter();
-    doc.addPage();
-    currentPage++;
-
-    startY = addLogo(doc);
-
-    doc.setFontSize(14);
-    doc.text("Prodotti", 10, startY);
-
-    const rows = document.querySelectorAll("#itemsTable tbody tr");
-    if (rows.length > 0) {
-        let headRow = ["Codice", "Descrizione", "Q.tà", "Prezzo Lordo"];
-        if (includeSconto) headRow.push("Sconto %");
-        if (includePrezzoNetto) headRow.push("Prezzo Netto");
-        if (includeTrasporto) headRow.push("Trasporto");
-        if (includeInstallazione) headRow.push("Installazione");
-        headRow.push("Totale");
-
-        let tableData = Array.from(rows).map(row => {
-            const cells = row.querySelectorAll("input");
-            return [
-                cells[1].value,
-                cells[2].value,
-                cells[3].value,
-                cells[4].value,
-                ...(includeSconto ? [cells[5]?.value || "0"] : []),
-                ...(includePrezzoNetto ? [cells[6]?.value || "0"] : []),
-                ...(includeTrasporto ? [cells[7]?.value || "0"] : []),
-                ...(includeInstallazione ? [cells[8]?.value || "0"] : []),
-                cells[9]?.value || "0"
-            ];
-        });
-
-        const columnStyles = {
-            0: { halign: 'left' },
-            1: { halign: 'left' },
-            2: { halign: 'right' },
-            3: { halign: 'right' },
-        };
-
-        let currentColumn = 4;
-        if (includeSconto) {
-            columnStyles[currentColumn] = { halign: 'right' };
-            currentColumn++;
-        }
-        if (includePrezzoNetto) {
-            columnStyles[currentColumn] = { halign: 'right' };
-            currentColumn++;
-        }
-        if (includeTrasporto) {
-            columnStyles[currentColumn] = { halign: 'right' };
-            currentColumn++;
-        }
-        if (includeInstallazione) {
-            columnStyles[currentColumn] = { halign: 'right' };
-            currentColumn++;
-        }
-        columnStyles[currentColumn] = { halign: 'right' };
-
-        doc.autoTable({
-            startY: startY + 10,
-            head: [headRow],
-            body: tableData,
-            styles: { fontSize: 10 },
-            columnStyles: columnStyles,
-        });
-
-        const totaleArticoli = parseEuropeanFloat(document.getElementById('totalArticlesValue').textContent) || 0;
-        const trasportoForfait = parseEuropeanFloat(document.getElementById('trasportoForfait').value) || 0;
-        const installazioneForfait = parseEuropeanFloat(document.getElementById('installazioneForfait').value) || 0;
-        const totaleIncluso = totaleArticoli + trasportoForfait + installazioneForfait;
-
-        doc.setFontSize(10);
-        const finalY = doc.lastAutoTable.finalY + 10;
-        let xPos = 10;
-        doc.text(`Totale Prodotti: ${formatEuro(totaleArticoli)}`, xPos, finalY);
-
-        let offsetY = finalY + 5;
-        if (trasportoForfait > 0) {
-            doc.text(`Trasporto a forfait: ${formatEuro(trasportoForfait)}`, xPos, offsetY);
-            offsetY += 5;
-        }
-
-        if (installazioneForfait > 0) {
-            doc.text(`Installazione a forfait: ${formatEuro(installazioneForfait)}`, xPos, offsetY);
-            offsetY += 5;
-        }
-
-        if (trasportoForfait > 0 || installazioneForfait > 0) {
-            doc.text(`Totale incluso Trasporti e Installazione a forfait: ${formatEuro(totaleIncluso)}`, xPos, offsetY);
-        }
-
-        addFooter();
-    }
-
-    if (includeImagesLinks) {
-        doc.addPage();
-        currentPage++;
-        startY = addLogo(doc);
-
-        doc.setFontSize(14);
-        doc.text("Immagini e Link", 10, startY);
-
-        const imageRows = document.querySelectorAll("#imageLinkTable tbody tr");
-        let imageData = [];
-        imageRows.forEach(row => {
-            const img = row.querySelector(".image-preview");
-            const link = row.querySelector("input[name='imageLink']").value || "-";
-            const code = row.querySelector('input[name="imageArticleCode"]').value || "";
-            if (img?.src || link) {
-                imageData.push({ code, image: img?.src, link });
-            }
-        });
-
-        const maxItemsPerPage = 4;
-        const itemsPerRow = 2;
-        let currentItem = 0;
-
-        while (currentItem < imageData.length) {
-            let itemsThisPage = imageData.slice(currentItem, currentItem + maxItemsPerPage);
-            let yOffset = startY + 20;
-            for (let i = 0; i < itemsThisPage.length; i += itemsPerRow) {
-                const rowItems = itemsThisPage.slice(i, i + itemsPerRow);
-                const cellWidth = 140;
-                const startX = 10;
-
-                rowItems.forEach((item, index) => {
-                    const x = startX + index * cellWidth;
-                    const y = yOffset;
-                    if (item.image && item.image !== '-') {
-                        try {
-                            doc.addImage(item.image, "JPEG", x, y, 50, 50);
-                        } catch (e) {
-                            console.warn("Errore nell'aggiungere l'immagine al PDF:", e);
-                        }
-                    }
-                    doc.setFontSize(10);
-                    doc.text(`Articolo: ${item.code}`, x, y + 60);
-                    if (item.link && item.link !== "-") {
-                        doc.setFontSize(10);
-                        doc.textWithLink(item.link, x, y + 65, { url: item.link });
-                    }
-                });
-
-                yOffset += 80;
-            }
-
-            addFooter();
-            currentItem += maxItemsPerPage;
-
-            if (currentItem < imageData.length) {
-                doc.addPage();
-                currentPage++;
-                startY = addLogo(doc);
-                doc.setFontSize(14);
-                doc.text("Immagini e Link", 10, startY);
-            }
-        }
-    }
-
-    if (noleggioCheckbox) {
-        doc.addPage();
-        currentPage++;
-        startY = addLogo(doc);
-
-        doc.setFontSize(14);
-        doc.text("Report del Noleggio", 10, startY);
-
-        const rataMensile = document.getElementById("rataMensile").textContent || "0,00 €";
-        const speseContratto = document.getElementById("speseContratto").textContent || "0,00 €";
-        const costoGiornaliero = document.getElementById("costoGiornaliero").textContent || "0,00 €";
-        const costoOrario = document.getElementById("costoOrario").textContent || "0,00 €";
-        const durata = document.getElementById("durata").value || "0";
-
-        doc.autoTable({
-            startY: startY + 10,
-            head: [["Durata", "Rata Mensile", "Spese Contratto", "Costo Giornaliero", "Costo Orario"]],
-            body: [
-                [durata + " mesi", rataMensile, speseContratto, costoGiornaliero, costoOrario]
-            ],
-            styles: { fontSize: 10 },
-            columnStyles: {
-                0: { halign: 'left' },
-                1: { halign: 'right' },
-                2: { halign: 'right' },
-                3: { halign: 'right' },
-                4: { halign: 'right' },
-            },
-        });
-
-        addFooter();
-    }
-
-    addFooter();
-
-    doc.save("Visita_Ordine.pdf");
-}
-
-function printVisitsTable() {
-    const table = document.getElementById('savedVisitsTable');
-    const newWindow = window.open('', '', 'width=800,height=600');
-    newWindow.document.write('<html><head><title>Stampa Tabella Visite</title>');
-    newWindow.document.write('<style>');
-    newWindow.document.write(`
-        body { font-family: Arial, sans-serif; margin: 20px; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
-        th { background-color: #f2f2f2; }
-    `);
-    newWindow.document.write('</style>');
-    newWindow.document.write('</head><body>');
-    newWindow.document.write('<h2>Tabella delle Visite</h2>');
-    newWindow.document.write(table.outerHTML);
-    newWindow.document.write('</body></html>');
-    newWindow.document.close();
-    newWindow.focus();
-    newWindow.print();
-    newWindow.close();
-}
-
-function exportToCSVForMyMaps() {
-    const visitData = JSON.parse(localStorage.getItem("visitData")) || [];
-    if (visitData.length === 0) {
-        alert("Nessun dato disponibile per l'esportazione.");
-        return;
-    }
-
-    const startDateInput = document.getElementById("startDate").value;
-    const endDateInput = document.getElementById("endDate").value;
-
-    let startDate = startDateInput ? new Date(startDateInput) : null;
-    let endDate = endDateInput ? new Date(endDateInput) : null;
-
-    if ((startDate && isNaN(startDate)) || (endDate && isNaN(endDate))) {
-        alert("Per favore, inserisci date valide.");
-        return;
-    }
-
-    if (startDate && endDate && startDate > endDate) {
-        alert("La data di inizio non può essere successiva alla data di fine.");
-        return;
-    }
-
-    const filteredVisitData = visitData.filter(visit => {
-        if (!visit.date) return false;
-        const visitDate = new Date(visit.date);
-        if (startDate && visitDate < startDate) return false;
-        if (endDate && visitDate > endDate) return false;
-        return true;
-    });
-
-    if (filteredVisitData.length === 0) {
-        alert("Nessuna visita/ordine trovata nel periodo selezionato.");
-        return;
-    }
-
-    const csvRows = [
-        ["Nome Cliente", "Indirizzo", "Città", "Regione", "Data", "Nota", "Totale Preventivo/Ordine"]
-    ];
-
-    filteredVisitData.forEach(visit => {
-        if (!visit.client) return;
-
-        visit.order.forEach(item => {
-            csvRows.push([
-                `"${visit.client.name.replace(/"/g, '""')}"`,
-                `"${visit.client.address.replace(/"/g, '""')}"`,
-                `"${visit.client.city.replace(/"/g, '""')}"`,
-                `"${visit.client.region.replace(/"/g, '""')}"`,
-                `${formatDateEuropean(visit.date)}`,
-                `"${visit.note.replace(/"/g, '""')}"`,
-                `"${visit.total}"`
-            ]);
-        });
-
-        csvRows.push([]);
-    });
-
-    const csvContent = csvRows.map(e => e.join(",")).join("\n");
-    const blob = new Blob([csvContent], { type: "text/csv" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = "Visite_Clienti.csv";
-    link.click();
-}
-
-function exportVisitsToJSON() {
-    let visitData = JSON.parse(localStorage.getItem("visitData")) || [];
-    const jsonContent = JSON.stringify(visitData, null, 2);
-    const blob = new Blob([jsonContent], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "visite.json";
-    a.click();
-    URL.revokeObjectURL(url);
-}
-
-function importVisitsFromJSON(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function(e) {
-        try {
-            const importedData = JSON.parse(e.target.result);
-            if (Array.isArray(importedData)) {
-                localStorage.setItem("visitData", JSON.stringify(importedData));
-                alert("Visite importate con successo!");
-                loadVisitData();
-            } else {
-                alert("Il file JSON non è valido.");
-            }
-        } catch (err) {
-            alert("Errore durante l'importazione del file JSON.");
-        }
-    };
-    reader.readAsText(file);
-}
-
-function updateClientField(clientId, field, newValue) {
-    const client = potentialClients.find(c => c.id === clientId);
-    if (client) {
-        client[field] = newValue.trim();
-        savePotentialClientsToStorage();
-        alert(`Campo ${field} aggiornato per ${client.name}.`);
-    } else {
-        alert("Errore: Cliente non trovato.");
-    }
-}
-
-// Funzione per generare il PDF
-async function generatePDF() {
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-
-    let currentPage = 1;
-
-    const addLogo = (doc, yOffset = 10) => {
-        if (logoDataURL) {
-            const logoX = 10; 
-            const logoY = yOffset; 
-            const logoWidthAdjusted = 50; 
-            const logoHeightAdjusted = (logoHeight / logoWidth) * logoWidthAdjusted; 
-            doc.addImage(logoDataURL, 'PNG', logoX, logoY, logoWidthAdjusted, logoHeightAdjusted);
-            return logoY + logoHeightAdjusted + 10; 
-        }
-        return yOffset;
-    };
-
-    const addFooter = () => {
-        doc.setFontSize(8);
-        doc.text("I Prezzi sono al netto di IVA del 22%", 10, 200);
-        doc.text(`Pagina ${currentPage}`, 270, 200);
-    };
-
-    const includeSconto = document.getElementById('includeSconto').checked;
-    const includeTrasporto = document.getElementById('includeTrasporto').checked;
-    const includeInstallazione = document.getElementById('includeInstallazione').checked;
-    const includePrezzoNetto = document.getElementById('includePrezzoNetto').checked;
-    const includeImagesLinks = document.getElementById('includeImagesLinks').checked;
-    const noleggioCheckbox = document.getElementById('noleggioCheckbox').checked;
-
-    let startY = addLogo(doc);
-
-    doc.setFontSize(14);
-    const title = document.getElementById('isPreventivo').checked ? "Scheda Preventivo" : "Scheda Ordine";
-    doc.text(title, 10, startY);
-    doc.setFontSize(12);
-    startY += 10;
-    doc.text(`Data: ${document.getElementById('orderDate').value || '-'}`, 10, startY);
-    doc.text(`Riferimento: ${document.getElementById('referenceNumber').value || '-'}`, 10, startY + 10);
-    doc.text(`Pagamento: ${document.getElementById('paymentTerms').value || '-'}`, 10, startY + 20);
-
-    // Numero Preventivo e Validità
-    doc.text(`Numero Preventivo: ${document.getElementById('numeroPreventivo').value || '-'}`, 10, startY + 30);
-    doc.text(`Validità (giorni): ${document.getElementById('validitaPreventivo').value || '-'}`, 10, startY + 40);
-
-    // Aggiungi Nota dell'Ordine
-    const orderNote = document.getElementById('orderNote').value.trim();
-    if (orderNote) {
-        doc.text(`Nota: ${orderNote}`, 10, startY + 50);
-        startY += 10;
-    }
-
-    const clientDetailsRows = document.querySelectorAll("#clientDetailsTableBody tr");
-    if (clientDetailsRows.length > 0) {
-        const tableData = Array.from(clientDetailsRows).map(row => {
-            return Array.from(row.cells).map(cell => {
-                const input = cell.querySelector('input');
-                return input ? input.value : cell.textContent;
-            });
-        });
-        doc.autoTable({
-            startY: startY + 60, // Adjusted Y position to account for order note
-            head: [["Nome Azienda", "Indirizzo", "Città", "Provincia", "Regione", "CAP", "Telefono", "Cellulare", "Email", "Sito Web", "Cod.Cliente", "Pagamento"]],
-            body: tableData,
-            styles: { fontSize: 8 },
-            columnStyles: {
-                0: { halign: 'left' },
-                1: { halign: 'left' },
-                2: { halign: 'left' },
-                3: { halign: 'left' },
-                4: { halign: 'left' },
-                5: { halign: 'left' },
-                6: { halign: 'left' },
-                7: { halign: 'left' },
-                8: { halign: 'left' },
-                9: { halign: 'left' },
-                10: { halign: 'left' },
-                11: { halign: 'left' },
-            },
-        });
-    }
-
-    addFooter();
-    doc.addPage();
-    currentPage++;
-
-    startY = addLogo(doc);
-
-    doc.setFontSize(14);
-    doc.text("Prodotti", 10, startY);
-
-    const rows = document.querySelectorAll("#itemsTable tbody tr");
-    if (rows.length > 0) {
-        let headRow = ["Codice", "Descrizione", "Q.tà", "Prezzo Lordo"];
-        if (includeSconto) headRow.push("Sconto %");
-        if (includePrezzoNetto) headRow.push("Prezzo Netto");
-        if (includeTrasporto) headRow.push("Trasporto");
-        if (includeInstallazione) headRow.push("Installazione");
-        headRow.push("Totale");
-
-        let tableData = Array.from(rows).map(row => {
-            const cells = row.querySelectorAll("input");
-            return [
-                cells[1].value,
-                cells[2].value,
-                cells[3].value,
-                cells[4].value,
-                ...(includeSconto ? [cells[5]?.value || "0"] : []),
-                ...(includePrezzoNetto ? [cells[6]?.value || "0"] : []),
-                ...(includeTrasporto ? [cells[7]?.value || "0"] : []),
-                ...(includeInstallazione ? [cells[8]?.value || "0"] : []),
-                cells[9]?.value || "0"
-            ];
-        });
-
-        const columnStyles = {
-            0: { halign: 'left' },
-            1: { halign: 'left' },
-            2: { halign: 'right' },
-            3: { halign: 'right' },
-        };
-
-        let currentColumn = 4;
-        if (includeSconto) {
-            columnStyles[currentColumn] = { halign: 'right' };
-            currentColumn++;
-        }
-        if (includePrezzoNetto) {
-            columnStyles[currentColumn] = { halign: 'right' };
-            currentColumn++;
-        }
-        if (includeTrasporto) {
-            columnStyles[currentColumn] = { halign: 'right' };
-            currentColumn++;
-        }
-        if (includeInstallazione) {
-            columnStyles[currentColumn] = { halign: 'right' };
-            currentColumn++;
-        }
-        columnStyles[currentColumn] = { halign: 'right' };
-
-        doc.autoTable({
-            startY: startY + 10,
-            head: [headRow],
-            body: tableData,
-            styles: { fontSize: 10 },
-            columnStyles: columnStyles,
-        });
-
-        const totaleArticoli = parseEuropeanFloat(document.getElementById('totalArticlesValue').textContent) || 0;
-        const trasportoForfait = parseEuropeanFloat(document.getElementById('trasportoForfait').value) || 0;
-        const installazioneForfait = parseEuropeanFloat(document.getElementById('installazioneForfait').value) || 0;
-        const totaleIncluso = totaleArticoli + trasportoForfait + installazioneForfait;
-
-        doc.setFontSize(10);
-        const finalY = doc.lastAutoTable.finalY + 10;
-        let xPos = 10;
-        doc.text(`Totale Prodotti: ${formatEuro(totaleArticoli)}`, xPos, finalY);
-
-        let offsetY = finalY + 5;
-        if (trasportoForfait > 0) {
-            doc.text(`Trasporto a forfait: ${formatEuro(trasportoForfait)}`, xPos, offsetY);
-            offsetY += 5;
-        }
-
-        if (installazioneForfait > 0) {
-            doc.text(`Installazione a forfait: ${formatEuro(installazioneForfait)}`, xPos, offsetY);
-            offsetY += 5;
-        }
-
-        if (trasportoForfait > 0 || installazioneForfait > 0) {
-            doc.text(`Totale incluso Trasporti e Installazione a forfait: ${formatEuro(totaleIncluso)}`, xPos, offsetY);
-        }
-
-        addFooter();
-    }
-
-    if (includeImagesLinks) {
-        doc.addPage();
-        currentPage++;
-        startY = addLogo(doc);
-
-        doc.setFontSize(14);
-        doc.text("Immagini e Link", 10, startY);
-
-        const imageRows = document.querySelectorAll("#imageLinkTable tbody tr");
-        let imageData = [];
-        imageRows.forEach(row => {
-            const img = row.querySelector(".image-preview");
-            const link = row.querySelector("input[name='imageLink']").value || "-";
-            const code = row.querySelector('input[name="imageArticleCode"]').value || "";
-            if (img?.src || link) {
-                imageData.push({ code, image: img?.src, link });
-            }
-        });
-
-        const maxItemsPerPage = 4;
-        const itemsPerRow = 2;
-        let currentItem = 0;
-
-        while (currentItem < imageData.length) {
-            let itemsThisPage = imageData.slice(currentItem, currentItem + maxItemsPerPage);
-            let yOffset = startY + 20;
-            for (let i = 0; i < itemsThisPage.length; i += itemsPerRow) {
-                const rowItems = itemsThisPage.slice(i, i + itemsPerRow);
-                const cellWidth = 140;
-                const startX = 10;
-
-                rowItems.forEach((item, index) => {
-                    const x = startX + index * cellWidth;
-                    const y = yOffset;
-                    if (item.image && item.image !== '-') {
-                        try {
-                            doc.addImage(item.image, "JPEG", x, y, 50, 50);
-                        } catch (e) {
-                            console.warn("Errore nell'aggiungere l'immagine al PDF:", e);
-                        }
-                    }
-                    doc.setFontSize(10);
-                    doc.text(`Articolo: ${item.code}`, x, y + 60);
-                    if (item.link && item.link !== "-") {
-                        doc.setFontSize(10);
-                        doc.textWithLink(item.link, x, y + 65, { url: item.link });
-                    }
-                });
-
-                yOffset += 80;
-            }
-
-            addFooter();
-            currentItem += maxItemsPerPage;
-
-            if (currentItem < imageData.length) {
-                doc.addPage();
-                currentPage++;
-                startY = addLogo(doc);
-                doc.setFontSize(14);
-                doc.text("Immagini e Link", 10, startY);
-            }
-        }
-    }
-
-    if (noleggioCheckbox) {
-        doc.addPage();
-        currentPage++;
-        startY = addLogo(doc);
-
-        doc.setFontSize(14);
-        doc.text("Report del Noleggio", 10, startY);
-
-        const rataMensile = document.getElementById("rataMensile").textContent || "0,00 €";
-        const speseContratto = document.getElementById("speseContratto").textContent || "0,00 €";
-        const costoGiornaliero = document.getElementById("costoGiornaliero").textContent || "0,00 €";
-        const costoOrario = document.getElementById("costoOrario").textContent || "0,00 €";
-        const durata = document.getElementById("durata").value || "0";
-
-        doc.autoTable({
-            startY: startY + 10,
-            head: [["Durata", "Rata Mensile", "Spese Contratto", "Costo Giornaliero", "Costo Orario"]],
-            body: [
-                [durata + " mesi", rataMensile, speseContratto, costoGiornaliero, costoOrario]
-            ],
-            styles: { fontSize: 10 },
-            columnStyles: {
-                0: { halign: 'left' },
-                1: { halign: 'right' },
-                2: { halign: 'right' },
-                3: { halign: 'right' },
-                4: { halign: 'right' },
-            },
-        });
-
-        addFooter();
-    }
-
-    addFooter();
-
-    doc.save("Visita_Ordine.pdf");
-}
+});
