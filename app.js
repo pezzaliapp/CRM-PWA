@@ -1475,3 +1475,43 @@ function updateClientField(clientId, field, newValue) {
         alert("Errore: Cliente non trovato.");
     }
 }
+
+// ============================================================
+//  Service Worker registration + banner aggiornamento
+// ============================================================
+
+function showUpdateBanner() {
+    const banner = document.getElementById("updateBanner");
+    if (!banner) return;
+    banner.classList.remove("hidden");
+    banner.style.display = "flex";
+}
+
+function hideUpdateBanner() {
+    const banner = document.getElementById("updateBanner");
+    if (!banner) return;
+    banner.classList.add("hidden");
+    banner.style.display = "none";
+}
+
+function registerServiceWorker() {
+    if (!("serviceWorker" in navigator)) return;
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch((err) => {
+            console.warn("[SW] registrazione fallita:", err);
+        });
+        navigator.serviceWorker.addEventListener("message", (evt) => {
+            if (evt.data && evt.data.type === "APP_UPDATED") showUpdateBanner();
+        });
+    });
+}
+
+function reloadForUpdate() {
+    hideUpdateBanner();
+    if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.controller.postMessage({ type: "SKIP_WAITING" });
+    }
+    window.location.reload();
+}
+
+registerServiceWorker();

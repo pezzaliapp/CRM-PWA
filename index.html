@@ -14,6 +14,17 @@
     <script src="./app.js" defer></script>
 </head>
 <body>
+    <div id="updateBanner" class="hidden no-print" role="status" aria-live="polite"
+         style="display:none; position:sticky; top:0; left:0; right:0; z-index:9999;
+                background:#2563eb; color:#fff; padding:10px 16px; text-align:center;
+                font-weight:600; box-shadow:0 2px 8px rgba(0,0,0,.15);
+                align-items:center; justify-content:center; gap:12px;">
+        <span>È disponibile una nuova versione dell'app.</span>
+        <button type="button" onclick="reloadForUpdate()"
+                style="background:#fff; color:#2563eb; border:none; padding:6px 14px;
+                       border-radius:6px; font-weight:700; cursor:pointer;">Ricarica ora</button>
+    </div>
+
     <button id="notifyBtn" class="no-print">Abilita notifiche</button>
 
     <div style="width: 100%; max-width: 1200px;">
