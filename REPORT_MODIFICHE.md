@@ -22,6 +22,10 @@ Questo documento elenca **ogni** cambiamento applicato in questa release, con fi
 | 8 | `7eead21` | docs | README, CHANGELOG, REPORT_MODIFICHE |
 | 9 | `dfdacc8` | style(css) | Design tokens (palette 2026, preparatorio) |
 | 10 | `1e54169` | style(css) | Refresh grafico completo (card, dark-mode pieno) |
+| 11 | `fe96a18` | docs | Aggiorna REPORT_MODIFICHE con sezioni 9 e 10 |
+| 12 | `b2e878c` | style(css) | Look Apple/iOS (SF Pro, systemBlue, switch, vibrancy) |
+| 13 | `01443b3` | style(css) | Toolbar azioni globali come pill iOS NavigationBar |
+| 14 | `8dae23c` | style(css) | Toolbar sticky con vibrancy iOS |
 
 ---
 
@@ -234,6 +238,79 @@ Niente focus-trap (richiederebbe più codice e non è strettamente richiesto).
 
 ---
 
+## 11. `style(css)` — Look Apple/iOS (`b2e878c`)
+
+**File**: `styles.css` (riscritto), `index.html` (toggle dark mode), `manifest.json` (theme color).
+
+**Motivazione**: il refresh precedente (commit 10) era troppo generico/Tailwind-style. Riscrittura completa per allineare l'estetica a quella di un'app nativa iOS/macOS.
+
+**Cambiamenti**:
+- **Tipografia**: stack `-apple-system`/SF Pro Text/SF Pro Display, antialiasing esplicito, `letter-spacing: -0.022em` sui titoli, weight 600. **Tabular-nums** sui valori numerici (totali e simulatore noleggio) per allineamento perfetto delle cifre.
+- **Palette systemColors iOS**:
+  - `systemBlue` `#007AFF` (light) / `#0A84FF` (dark)
+  - `systemGreen` `#34C759` / `#30D158`
+  - `systemOrange` `#FF9500` / `#FF9F0A`
+  - `systemRed` `#FF3B30` / `#FF453A`
+  - BG iOS Settings grouped: `#F2F2F7` light, `#000000` true-dark
+  - Surface `#FFFFFF` / `#1C1C1E`, alt `#F9F9FB` / `#2C2C2E`
+  - Hairline `rgba(60,60,67,.12)` light / `rgba(84,84,88,.32)` dark
+  - Focus ring 4px morbido stile macOS
+- **Card grouped iOS Settings**: tutti i container principali (`.table-container`, `.totals-section`, search/date/note/discount/logo, simulatore) come card. Radius 14, doppia shadow (1px/2px + 8px/24px), bordo soft.
+- **Tabelle UITableView**: niente bordi su ogni cella, solo divider sottili in basso. Header in MAIUSCOLO, font 0.78rem, weight 600, color muted. Hover row tinta primary 5%. Rimosso `min-width: 600px` globale.
+- **Bottoni filled iOS**: padding 11×18, radius 10, `transform: scale(0.98)` al tap, weight 600, focus-ring blu. Rosso systemRed per il bottone "Rimuovi" inline nelle tabelle.
+- **iOS Switch** al posto del checkbox per il dark mode: markup aggiornato in `index.html` (classi `.ios-switch`, `.ios-switch__track`, `.ios-switch__thumb`). Sfondo verde quando ON, animazione thumb 0.25s.
+- **Modale**: `backdrop-filter: blur(20px)` (vibrancy), radius 18, shadow alta, padding generoso, label muted sopra il campo.
+- **Card simulatore noleggio**: barra gradient blu→verde 4px in cima, badge pill con tinta primary 12% di opacità.
+- **Banner aggiornamento**: pill button bianca, font SF, padding iOS.
+
+**Manifest**:
+- `background_color: "#F2F2F7"` (allineato all'app)
+- `theme_color: "#007AFF"` (systemBlue)
+- `<meta name="theme-color">` in HTML allineato
+
+**Test manuale**:
+- Confronto a colpo d'occhio con un'app iOS nativa: tipografia, spacing, palette devono essere coerenti.
+- Toggle dark mode → switch animato passa al verde, app diventa true-dark (`#000`).
+- Modale → bordi sfocati attraverso il backdrop, contenuto su card chiara/scura.
+
+---
+
+## 12. `style(css)` — Toolbar pill iOS NavigationBar (`01443b3`)
+
+**File**: `index.html`, `styles.css`.
+
+**Motivazione**: i 7 bottoni "filled" raggruppati con `flex-wrap` andavano a capo in modo caotico, occupando spazio sproporzionato e perdendo gerarchia visiva.
+
+**Modifiche**:
+- **HTML**: il `<div>` generico è diventato `<nav class="toolbar-row" aria-label="Azioni principali">`. Ogni bottone ha la classe aggiuntiva `.toolbar-btn` (le classi originali `.save-btn`/`.load-btn`/`.export-btn`/`.print-btn` restano, solo per non rompere altri eventuali consumatori). "Salva visita" è marcato `.toolbar-btn--primary` (azione primaria). Aggiunto un `<span class="toolbar-divider">` sottile dopo "Salva".
+- **Etichette accorciate** dove erano ridondanti: "Esporta in Excel" → "Excel", "Esporta per My Maps" → "My Maps", "Esporta Visite in JSON" → "Esporta JSON", "Importa Visite da JSON" → "Importa JSON", "Stampa Tabella" → "Stampa".
+- "Stampa" spostato in fondo (era a metà, rompeva il flusso "salva → richiama → esporta → importa → stampa").
+- **CSS** `.toolbar-row`: pill bianca radius pill, padding 6, shadow-card. Scroll orizzontale fluido su mobile (snap proximity, scrollbar invisibile su tutti i browser). Da 900px in su torna centrata, no wrap.
+- `.toolbar-btn` (default): "tinted" iOS — sfondo trasparente, color systemBlue, hover bg `rgba(0,122,255,.10)`, active `scale(0.97)`. Override esplicito di tutto lo stile filled ereditato dalle classi originali quando il bottone è dentro `.toolbar-row`.
+- `.toolbar-btn--primary`: filled systemBlue, padding 8×18, weight 600.
+
+**Test manuale**:
+- Una sola riga compatta (pill) con "Salva" come unico bottone filled blu, divider, poi 6 bottoni testuali blu su sfondo trasparente.
+- Hover su un secondario → si tinge di azzurrino tenue.
+- Mobile (<900px): swipe orizzontale liscio, niente wrap.
+
+---
+
+## 13. `style(css)` — Toolbar sticky con vibrancy (`8dae23c`)
+
+**File**: `styles.css`, sole regole su `.toolbar-row`.
+
+**Modifiche**:
+- `position: sticky; top: 12px; z-index: 50` → la toolbar resta visibile durante lo scroll.
+- `background-color: var(--bg-vibrancy)` (rgba bianca/scura traslucida) + `backdrop-filter: saturate(180%) blur(20px)` → effetto vibrancy iOS NavigationBar: ciò che scrolla sotto traspare leggermente.
+- Quando `#updateBanner` è visibile, `top` della toolbar passa a 60px (per non sovrapporsi).
+
+**Test manuale**:
+- Scrollare l'app → la pill resta in alto e gli elementi sotto si vedono attraverso lievemente sfocati.
+- Cambiare il `CACHE_NAME` per far comparire il banner update → la toolbar si abbassa di 60px sotto al banner.
+
+---
+
 ## Test end-to-end finale (proposto all'utente)
 
 Aprire `index.html` su un server locale e verificare in successione:
@@ -258,6 +335,6 @@ Aprire `index.html` su un server locale e verificare in successione:
 ## Note sulle convenzioni adottate
 
 - **Backup**: `~/dev/crm-pwa-refresh/_backup/20260501_163248/` contiene il dump pre-refresh.
-- **Commit atomici**: 7+ commit logici, naming `feat:` / `fix:` / `refactor:` / `chore:` / `docs:` / `style:`.
+- **Commit atomici**: 14 commit logici, naming `feat:` / `fix:` / `refactor:` / `chore:` / `docs:` / `style:`.
 - **ID HTML preservati al 100%**: nessun id originario rinominato o rimosso. Tutti gli `onclick=` inline puntano a funzioni globali ancora esistenti.
 - **Vanilla**: nessuna nuova dipendenza npm, nessun build step. L'app resta deployabile da GitHub Pages.
