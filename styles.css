@@ -380,7 +380,9 @@ input[type="checkbox"] {
     width: 100%;
     margin: 4px 0 20px;
     padding: 6px;
-    background-color: var(--bg-surface);
+    background-color: var(--bg-vibrancy);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
     border: 1px solid var(--border-soft);
     border-radius: var(--radius-pill);
     box-shadow: var(--shadow-card);
@@ -391,8 +393,18 @@ input[type="checkbox"] {
     scroll-snap-type: x proximity;
     white-space: nowrap;
     justify-content: flex-start;
+
+    position: sticky;
+    top: 12px;
+    z-index: 50;
 }
 .toolbar-row::-webkit-scrollbar { display: none; }
+
+/* Quando il banner di update è visibile, abbassa la toolbar */
+#updateBanner:not(.hidden) ~ * .toolbar-row,
+#updateBanner[style*="display:flex"] ~ * .toolbar-row {
+    top: 60px;
+}
 
 @media (min-width: 900px) {
     .toolbar-row {
