@@ -1282,27 +1282,59 @@ async function generatePDF() {
         doc.setFontSize(14);
         doc.text("Report del Noleggio", 10, startY);
 
-        const rataMensile = document.getElementById("rataMensile").textContent || "0,00 €";
+        const rataValore = document.getElementById("rataMensile").textContent || "0,00 €";
+        const labelRataNode = document.getElementById("labelRata");
+        const labelRata = labelRataNode ? labelRataNode.textContent.replace(/:$/, "").trim() : "Rata mensile";
         const speseContratto = document.getElementById("speseContratto").textContent || "0,00 €";
         const costoGiornaliero = document.getElementById("costoGiornaliero").textContent || "0,00 €";
         const costoOrario = document.getElementById("costoOrario").textContent || "0,00 €";
         const durata = document.getElementById("durata").value || "0";
+        const modalitaEl = document.getElementById("modalitaCanone");
+        const modalita = modalitaEl ? (modalitaEl.value === "trimestrale" ? "Trimestrale" : "Mensile") : "Mensile";
+        const fasciaApplicata = (document.getElementById("fasciaApplicata") || {}).textContent || "—";
+        const vrPerc = (document.getElementById("vrPercDisplay") || {}).textContent || "—";
+        const vrValore = (document.getElementById("vrValoreDisplay") || {}).textContent || "0,00 €";
+        const importoFinanziato = (document.getElementById("importoFinanziato") || {}).textContent || "0,00 €";
 
         doc.autoTable({
             startY: startY + 10,
-            head: [["Durata", "Rata Mensile", "Spese Contratto", "Costo Giornaliero", "Costo Orario"]],
+            head: [["Durata", "Modalità", "Fascia applicata", labelRata, "Spese Contratto"]],
             body: [
-                [durata + " mesi", rataMensile, speseContratto, costoGiornaliero, costoOrario]
+                [durata + " mesi", modalita, fasciaApplicata, rataValore, speseContratto]
             ],
             styles: { fontSize: 10 },
             columnStyles: {
                 0: { halign: 'left' },
+                1: { halign: 'left' },
+                2: { halign: 'left' },
+                3: { halign: 'right' },
+                4: { halign: 'right' },
+            },
+        });
+
+        doc.autoTable({
+            startY: doc.lastAutoTable.finalY + 4,
+            head: [["VR %", "VR €", "Importo finanziato", "Costo giornaliero", "Costo orario"]],
+            body: [
+                [vrPerc, vrValore, importoFinanziato, costoGiornaliero, costoOrario]
+            ],
+            styles: { fontSize: 10 },
+            columnStyles: {
+                0: { halign: 'right' },
                 1: { halign: 'right' },
                 2: { halign: 'right' },
                 3: { halign: 'right' },
                 4: { halign: 'right' },
             },
         });
+
+        const notaY = doc.lastAutoTable.finalY + 6;
+        doc.setFontSize(8);
+        doc.setTextColor(110, 110, 110);
+        const notaWrapped = doc.splitTextToSize(NOTA_SIM, 270);
+        doc.text(notaWrapped, 10, notaY);
+        doc.setTextColor(0, 0, 0);
+        doc.setFontSize(10);
 
         addFooter();
     }
