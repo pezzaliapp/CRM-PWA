@@ -292,12 +292,24 @@
                     <option value="60">60 mesi</option>
                 </select>
             </div>
+            <div class="input-group" style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px;">
+                <label for="modalitaCanone">Modalità canone:</label>
+                <select id="modalitaCanone" style="flex: 1; padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
+                    <option value="mensile" selected>Mensile</option>
+                    <option value="trimestrale">Trimestrale</option>
+                </select>
+            </div>
             <button class="noleggio-button no-print" onclick="calcola()" style="width: 100%; margin-top: 10px;">Calcola</button>
             <div class="results">
-                <p>Rata mensile: <span id="rataMensile">0,00 €</span></p>
+                <p><span id="labelRata">Rata mensile:</span> <span id="rataMensile">0,00 €</span></p>
                 <p>Spese di contratto: <span id="speseContratto">0,00 €</span></p>
                 <p>Costo giornaliero: <span id="costoGiornaliero">0,00 €</span></p>
                 <p>Costo orario: <span id="costoOrario">0,00 €</span></p>
+                <hr style="border:none; border-top:1px solid #e0e0e0; margin:10px 0;">
+                <p>Fascia applicata: <span id="fasciaApplicata">—</span></p>
+                <p>VR (Valore di Riacquisto): <span id="vrPercDisplay">—</span> · <span id="vrValoreDisplay">0,00 €</span></p>
+                <p>Importo finanziato: <span id="importoFinanziato">0,00 €</span></p>
+                <p style="font-size: 0.85em; color: #666; margin-top: 8px;"><em id="notaTecnica">Coefficienti aggiornati ad Aprile 2026 — allineati al simulatore BCC (scostamenti minimi dovuti ad arrotondamenti Excel)</em></p>
             </div>
         </div>
 

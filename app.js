@@ -718,56 +718,103 @@ function updateNoteWithDestination() {
     }
 }
 
+// ============================================================
+//  COEFFICIENTI NOLEGGIO BCC — Aprile 2026
+//  Fonte: Rel01_noleggio Release 02 / COEFFICIENTI_AGGIORNATI.md
+// ============================================================
+
+const NOTA_SIM = "Coefficienti aggiornati ad Aprile 2026 — allineati al simulatore BCC (scostamenti minimi dovuti ad arrotondamenti Excel)";
+
+const VR_PERCENT_BY_DURATION = {
+    12: 10, 18: 5, 24: 3, 36: 1, 48: 1, 60: 1
+};
+
+const BCC_COEFFICIENTS_BY_BAND = {
+    5000:   { 12: 0.082439, 18: 0.059311, 24: 0.046504, 36: 0.033168, 48: 0.026190, 60: 0.022041 },
+    15000:  { 12: 0.082877, 18: 0.059535, 24: 0.046604, 36: 0.033134, 48: 0.026076, 60: 0.021877 },
+    25000:  { 12: 0.082722, 18: 0.059386, 24: 0.046458, 36: 0.032988, 48: 0.025928, 60: 0.021725 },
+    50000:  { 12: 0.082206, 18: 0.058894, 24: 0.045973, 36: 0.032505, 48: 0.025436, 60: 0.021223 },
+    100000: { 12: 0.081133, 18: 0.058065, 24: 0.045278, 36: 0.031946, 48: 0.024944, 60: 0.020769 },
+    999999: { 12: 0.080166, 18: 0.057338, 24: 0.044682, 36: 0.031485, 48: 0.024553, 60: 0.020418 }
+};
+
+const BCC_COEFFICIENTS_TRIMESTRALE_BY_BAND = {
+    5000:   { 12: 0.249396, 18: 0.179481, 24: 0.140769, 36: 0.100456, 48: 0.079369, 60: 0.066831 },
+    15000:  { 12: 0.250586, 18: 0.180065, 24: 0.141003, 36: 0.100309, 48: 0.078996, 60: 0.066313 },
+    25000:  { 12: 0.250062, 18: 0.179579, 24: 0.140533, 36: 0.099851, 48: 0.078534, 60: 0.065844 },
+    50000:  { 12: 0.248319, 18: 0.177965, 24: 0.138973, 36: 0.098329, 48: 0.077003, 60: 0.064293 },
+    100000: { 12: 0.244988, 18: 0.175398, 24: 0.136824, 36: 0.096607, 48: 0.075493, 60: 0.062902 },
+    999999: { 12: 0.242013, 18: 0.173163, 24: 0.134995, 36: 0.095197, 48: 0.074297, 60: 0.061830 }
+};
+
+function getBandLimit(importo) {
+    const bands = Object.keys(BCC_COEFFICIENTS_BY_BAND).map(Number).sort((a, b) => a - b);
+    for (const b of bands) if (importo <= b) return b;
+    return bands[bands.length - 1];
+}
+
+function getSpeseContratto(importo) {
+    if (importo < 5001)  return 75;
+    if (importo < 10001) return 100;
+    if (importo < 25001) return 150;
+    if (importo < 50001) return 225;
+    return 300;
+}
+
+function getRata(importo, durataMesi, modalita) {
+    const table = (modalita === "trimestrale")
+        ? BCC_COEFFICIENTS_TRIMESTRALE_BY_BAND
+        : BCC_COEFFICIENTS_BY_BAND;
+    const band = getBandLimit(importo);
+    const coeff = (table[band] && table[band][durataMesi]) || 0;
+    return { rata: importo * coeff, band, coeff };
+}
+
+function getVR(importo, durataMesi) {
+    const perc = VR_PERCENT_BY_DURATION[durataMesi] || 0;
+    return { perc, valore: Math.round(importo * (perc / 100) * 100) / 100 };
+}
+
+function formatBandLabel(band) {
+    return (band >= 999999) ? "oltre 100.000 €" : "fino a " + formatNumber(band) + " €";
+}
+
 function calcola() {
-    let importoInput = document.getElementById("importo").value;
-    let importo = parseEuropeanFloat(importoInput);
+    const importoInput = document.getElementById("importo").value;
+    const importo = parseEuropeanFloat(importoInput);
     if (importo === 0 || isNaN(importo)) {
         alert("Inserisci un importo valido per il calcolo del noleggio!");
-        return; 
+        return;
     }
 
-    let durata = parseInt(document.getElementById("durata").value);
-    let rataMensile = 0;
-    let speseContratto = 0;
+    const durata = parseInt(document.getElementById("durata").value);
+    const modalitaEl = document.getElementById("modalitaCanone");
+    const modalita = modalitaEl ? modalitaEl.value : "mensile";
 
-    if (importo < 5001) {
-        speseContratto = 75;
-    } else if (importo < 10001) {
-        speseContratto = 100;
-    } else if (importo < 25001) {
-        speseContratto = 150;
-    } else if (importo < 50001) {
-        speseContratto = 225;
-    } else {
-        speseContratto = 300;
-    }
+    const { rata, band } = getRata(importo, durata, modalita);
+    const speseContratto = getSpeseContratto(importo);
+    const vr = getVR(importo, durata);
+    const importoFinanziato = importo - vr.valore;
 
-    // Coefficienti BCC Rent&Lease — Aprile 2026 (6 fasce, mensile)
-    // Fonte: Rel01_noleggio Release 02
-    const coefficienti = {
-        5000:   { 12: 0.082439, 18: 0.059311, 24: 0.046504, 36: 0.033168, 48: 0.026190, 60: 0.022041 },
-        15000:  { 12: 0.082877, 18: 0.059535, 24: 0.046604, 36: 0.033134, 48: 0.026076, 60: 0.021877 },
-        25000:  { 12: 0.082722, 18: 0.059386, 24: 0.046458, 36: 0.032988, 48: 0.025928, 60: 0.021725 },
-        50000:  { 12: 0.082206, 18: 0.058894, 24: 0.045973, 36: 0.032505, 48: 0.025436, 60: 0.021223 },
-        100000: { 12: 0.081133, 18: 0.058065, 24: 0.045278, 36: 0.031946, 48: 0.024944, 60: 0.020769 },
-        999999: { 12: 0.080166, 18: 0.057338, 24: 0.044682, 36: 0.031485, 48: 0.024553, 60: 0.020418 }
-    };
-
-    for (let maxImporto in coefficienti) {
-        if (importo <= maxImporto) {
-            rataMensile = importo * coefficienti[maxImporto][durata];
-            break;
-        }
-    }
-
-    document.getElementById("rataMensile").textContent = formatNumber(rataMensile) + " €";
+    const labelRata = (modalita === "trimestrale") ? "Rata trimestrale" : "Rata mensile";
+    document.getElementById("labelRata").textContent = labelRata + ":";
+    document.getElementById("rataMensile").textContent = formatNumber(rata) + " €";
     document.getElementById("speseContratto").textContent = formatNumber(speseContratto) + " €";
 
-    let costoGiornaliero = rataMensile / 22;
-    let costoOrario = costoGiornaliero / 8;
+    // Costo giornaliero/orario calcolati su base mensile equivalente
+    // (per coerenza con i preventivi precedenti)
+    const rataEquivalenteMensile = (modalita === "trimestrale") ? rata / 3 : rata;
+    const costoGiornaliero = rataEquivalenteMensile / 22;
+    const costoOrario = costoGiornaliero / 8;
 
     document.getElementById("costoGiornaliero").textContent = formatNumber(costoGiornaliero) + " €";
     document.getElementById("costoOrario").textContent = formatNumber(costoOrario) + " €";
+
+    document.getElementById("fasciaApplicata").textContent = formatBandLabel(band);
+    document.getElementById("vrPercDisplay").textContent = vr.perc + "%";
+    document.getElementById("vrValoreDisplay").textContent = formatNumber(vr.valore) + " €";
+    document.getElementById("importoFinanziato").textContent = formatNumber(importoFinanziato) + " €";
+    document.getElementById("notaTecnica").textContent = NOTA_SIM;
 }
 
 function saveVisitData() {
