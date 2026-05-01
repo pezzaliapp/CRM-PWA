@@ -122,10 +122,8 @@ a:hover { text-decoration: underline; }
     padding: 18px 20px;
     overflow: hidden;
 }
-.table-container > table { overflow-x: auto; display: block; }
-@supports (display: table) {
-    .table-container > table { display: table; }
-}
+/* Lo scroll orizzontale è gestito dal contenitore .table-responsive
+   (vedi più sotto). La <table> stessa resta display:table normale. */
 
 .product-search-container, .client-search-container,
 .date-filter-section, .note-section,
@@ -196,11 +194,12 @@ table {
 th, td {
     border: none;
     border-bottom: 1px solid var(--border-soft);
-    padding: 10px 12px;
+    padding: 8px 10px;
     text-align: left;
-    min-width: 100px;
     vertical-align: middle;
     background-color: transparent;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 thead th {
@@ -494,19 +493,198 @@ body.dark-mode .toolbar-row .toolbar-btn:hover {
 #notifyBtn:active { transform: scale(0.98); }
 #notifyBtn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 
-/* "Rimuovi" bottoncino tabella (inline rosso) */
+/* ============================================================
+   Tabelle responsive — scroll orizzontale con affordance iOS
+   ============================================================ */
+.table-responsive {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(60, 60, 67, 0.35) transparent;
+    /* Scroll affordance: ombre laterali che appaiono solo se c'è scroll.
+       Tecnica con background-attachment local/scroll: i due "fade" bianchi
+       (1, 2) coprono le ombre quando si è all'inizio/fine; le due ombre
+       radiali (3, 4) restano fisse rispetto al contenuto e si rivelano
+       solo quando il fade non le copre più. */
+    background:
+        linear-gradient(to right, var(--bg-surface) 30%, transparent) 0 0/40px 100% no-repeat,
+        linear-gradient(to left,  var(--bg-surface) 30%, transparent) 100% 0/40px 100% no-repeat,
+        radial-gradient(farthest-side at 0% 50%, rgba(0,0,0,0.18), transparent) 0 0/14px 100% no-repeat,
+        radial-gradient(farthest-side at 100% 50%, rgba(0,0,0,0.18), transparent) 100% 0/14px 100% no-repeat;
+    background-attachment: local, local, scroll, scroll;
+}
+body.dark-mode .table-responsive {
+    scrollbar-color: rgba(235, 235, 245, 0.30) transparent;
+}
+.table-responsive::-webkit-scrollbar {
+    height: 8px;
+    background: transparent;
+}
+.table-responsive::-webkit-scrollbar-thumb {
+    background: rgba(60, 60, 67, 0.30);
+    border-radius: 4px;
+}
+.table-responsive::-webkit-scrollbar-thumb:hover {
+    background: rgba(60, 60, 67, 0.50);
+}
+body.dark-mode .table-responsive::-webkit-scrollbar-thumb {
+    background: rgba(235, 235, 245, 0.30);
+}
+body.dark-mode .table-responsive::-webkit-scrollbar-thumb:hover {
+    background: rgba(235, 235, 245, 0.50);
+}
+
+/* Input dentro tabella: 16px per evitare zoom Safari iOS, padding ridotto. */
+.table-responsive input[type="text"],
+.table-responsive input[type="number"],
+.table-responsive input[type="date"],
+.table-responsive select,
+.table-container input[type="text"],
+.table-container input[type="number"],
+.table-container input[type="date"],
+.table-container select,
+table input[type="text"],
+table input[type="number"],
+table input[type="date"],
+table select {
+    font-size: 16px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    width: 100%;
+    min-width: 0;
+}
+
+/* ============================================================
+   #itemsTable — layout fixed, 12 colonne dimensionate
+   Totale fisso: 36+100+60+90+80+90+90+90+100+130+60 = 926px,
+   Descrizione (col 3) prende lo spazio rimanente con auto.
+   Su MacBook Air 13" (1280px) -> resta sempre dentro lo schermo.
+   ============================================================ */
+#itemsTable {
+    table-layout: fixed;
+    width: 100%;
+}
+#itemsTable th, #itemsTable td {
+    padding: 6px 8px;
+    word-break: break-word;
+}
+#itemsTable th:nth-child(1),  #itemsTable td:nth-child(1)  { width: 36px; }
+#itemsTable th:nth-child(2),  #itemsTable td:nth-child(2)  { width: 100px; }
+#itemsTable th:nth-child(3),  #itemsTable td:nth-child(3)  { width: auto; }
+#itemsTable th:nth-child(4),  #itemsTable td:nth-child(4)  { width: 60px; }
+#itemsTable th:nth-child(5),  #itemsTable td:nth-child(5)  { width: 90px; }
+#itemsTable th:nth-child(6),  #itemsTable td:nth-child(6)  { width: 80px; }
+#itemsTable th:nth-child(7),  #itemsTable td:nth-child(7)  { width: 90px; }
+#itemsTable th:nth-child(8),  #itemsTable td:nth-child(8)  { width: 90px; }
+#itemsTable th:nth-child(9),  #itemsTable td:nth-child(9)  { width: 90px; }
+#itemsTable th:nth-child(10), #itemsTable td:nth-child(10) { width: 100px; }
+#itemsTable th:nth-child(11), #itemsTable td:nth-child(11) { width: 130px; }
+#itemsTable th:nth-child(12), #itemsTable td:nth-child(12) { width: 60px; text-align: center; }
+
+/* Sticky della prima colonna (checkbox) durante lo scroll orizzontale */
+#itemsTable th:nth-child(1),
+#itemsTable td:nth-child(1) {
+    position: sticky;
+    left: 0;
+    background-color: var(--bg-surface);
+    z-index: 1;
+}
+#itemsTable thead th:nth-child(1) {
+    z-index: 2;
+}
+body.dark-mode #itemsTable th:nth-child(1),
+body.dark-mode #itemsTable td:nth-child(1) {
+    background-color: var(--bg-surface);
+}
+
+/* Colonna "Sotto": le tabelle Visite salvate hanno colonne flessibili,
+   diamo larghezze minime ragionevoli senza forzare overflow. */
+#savedVisitsTable {
+    table-layout: auto;
+    min-width: 700px; /* attiva lo scroll orizzontale solo se la viewport è
+                        più stretta di 700px; sul MacBook Air sta dentro */
+}
+#savedVisitsTable th:first-child,
+#savedVisitsTable td:first-child {
+    position: sticky;
+    left: 0;
+    background-color: var(--bg-surface);
+    z-index: 1;
+    font-weight: 500;
+}
+#savedVisitsTable thead th:first-child { z-index: 2; }
+
+/* ============================================================
+   Bottone "Rimuovi" inline: pallino rotondo rosso 32x32 con "−"
+   ============================================================ */
 table button[onclick*="removeRow"] {
     background-color: var(--color-danger) !important;
     color: var(--text-on-fill) !important;
-    border-radius: 8px !important;
-    padding: 6px 12px !important;
-    font-weight: 600 !important;
-    font-size: 0.85em !important;
-    box-shadow: none !important;
+    border: none !important;
+    border-radius: 50% !important;
+    width: 32px !important;
+    height: 32px !important;
+    padding: 0 !important;
+    font-weight: 700 !important;
+    font-size: 0 !important; /* nasconde il testo "Rimuovi" */
+    line-height: 1 !important;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.10) !important;
     transition: var(--transition-fast);
+    cursor: pointer;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+table button[onclick*="removeRow"]::before {
+    content: "−";
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1;
+    display: block;
+    margin-top: -2px;
 }
 table button[onclick*="removeRow"]:hover {
     background-color: var(--color-danger-hover) !important;
+    transform: scale(1.06);
+}
+table button[onclick*="removeRow"]:active {
+    transform: scale(0.94);
+}
+table button[onclick*="removeRow"]:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring) !important;
+}
+
+/* ============================================================
+   <select size="N"> (lista prodotti / clienti) — niente overflow
+   ============================================================ */
+select[size] {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    min-width: 0;
+    font-size: 15px;
+    padding: 8px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-control);
+    background-color: var(--bg-surface);
+    color: var(--text-default);
+}
+select[size] option {
+    padding: 6px 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+}
+
+.product-search-container,
+.client-search-container {
+    min-width: 0; /* impedisce ai figli di forzare overflow del container */
 }
 
 /* ============================================================
