@@ -35,16 +35,17 @@
     <button id="notifyBtn" class="no-print">Abilita notifiche</button>
 
     <div style="width: 100%; max-width: 1200px;">
-        <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;">
-            <button onclick="saveVisitData()" class="save-btn no-print">Salva Visita/Ordine</button>
-            <button onclick="loadVisitData()" class="load-btn no-print">Richiama Visite</button>
-            <button onclick="exportToExcel()" class="export-btn no-print">Esporta in Excel</button>
-            <button onclick="exportToCSVForMyMaps()" class="export-btn no-print">Esporta per My Maps</button>
-            <button onclick="printVisitsTable()" class="print-btn no-print">Stampa Tabella</button>
-            <button onclick="exportVisitsToJSON()" class="export-btn no-print">Esporta Visite in JSON</button>
+        <nav class="toolbar-row no-print" aria-label="Azioni principali">
+            <button onclick="saveVisitData()" class="save-btn toolbar-btn toolbar-btn--primary">Salva visita</button>
+            <span class="toolbar-divider" aria-hidden="true"></span>
+            <button onclick="loadVisitData()" class="load-btn toolbar-btn">Richiama</button>
+            <button onclick="exportToExcel()" class="export-btn toolbar-btn">Excel</button>
+            <button onclick="exportToCSVForMyMaps()" class="export-btn toolbar-btn">My Maps</button>
+            <button onclick="exportVisitsToJSON()" class="export-btn toolbar-btn">Esporta JSON</button>
             <input type="file" id="importJSONFile" class="no-print" style="display:none;" accept=".json" onchange="importVisitsFromJSON(event)">
-            <button onclick="document.getElementById('importJSONFile').click()" class="export-btn no-print">Importa Visite da JSON</button>
-        </div>
+            <button onclick="document.getElementById('importJSONFile').click()" class="export-btn toolbar-btn">Importa JSON</button>
+            <button onclick="printVisitsTable()" class="print-btn toolbar-btn">Stampa</button>
+        </nav>
 
         <div class="darkmode-row">
             <label class="ios-switch" for="darkModeToggle">

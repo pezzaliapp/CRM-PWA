@@ -370,6 +370,99 @@ input[type="checkbox"] {
     box-shadow: var(--focus-ring);
 }
 
+/* ============================================================
+   Toolbar pill (azioni globali in alto) — stile iOS NavigationBar
+   ============================================================ */
+.toolbar-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    margin: 4px 0 20px;
+    padding: 6px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-card);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    scroll-snap-type: x proximity;
+    white-space: nowrap;
+    justify-content: flex-start;
+}
+.toolbar-row::-webkit-scrollbar { display: none; }
+
+@media (min-width: 900px) {
+    .toolbar-row {
+        justify-content: center;
+        flex-wrap: nowrap;
+        overflow-x: visible;
+        white-space: normal;
+    }
+}
+
+.toolbar-divider {
+    width: 1px;
+    align-self: stretch;
+    background-color: var(--border-soft);
+    margin: 4px 4px;
+    flex-shrink: 0;
+}
+
+/* Reset stile filled ereditato da .save-btn/.load-btn/.export-btn/.print-btn
+   quando il bottone si trova dentro .toolbar-row */
+.toolbar-row .toolbar-btn {
+    background-color: transparent;
+    color: var(--color-primary);
+    border: none;
+    padding: 8px 14px;
+    margin: 0;
+    width: auto;
+    max-width: none;
+    border-radius: var(--radius-pill);
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    box-shadow: none;
+    flex-shrink: 0;
+    scroll-snap-align: start;
+    transition: var(--transition-fast);
+}
+
+.toolbar-row .toolbar-btn:hover {
+    background-color: rgba(0, 122, 255, 0.10);
+    color: var(--color-primary);
+}
+body.dark-mode .toolbar-row .toolbar-btn:hover {
+    background-color: rgba(10, 132, 255, 0.18);
+}
+
+.toolbar-row .toolbar-btn:active {
+    background-color: rgba(0, 122, 255, 0.18);
+    transform: scale(0.97);
+}
+
+.toolbar-row .toolbar-btn:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+/* Azione primaria: filled iOS systemBlue */
+.toolbar-row .toolbar-btn--primary {
+    background-color: var(--color-primary);
+    color: var(--text-on-fill);
+    padding: 8px 18px;
+}
+.toolbar-row .toolbar-btn--primary:hover {
+    background-color: var(--color-primary-hover);
+    color: var(--text-on-fill);
+}
+.toolbar-row .toolbar-btn--primary:active {
+    background-color: var(--color-primary-hover);
+}
+
 #notifyBtn {
     background-color: var(--color-warning);
     color: var(--text-on-fill);
