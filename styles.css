@@ -1,131 +1,242 @@
 /* ============================================================
-   Design tokens — Refresh 2026-04
+   Design tokens — Refresh 2026-04 · Apple/iOS look
    ============================================================ */
 :root {
-    --color-primary: #2563eb;
-    --color-primary-hover: #1d4ed8;
-    --color-success: #10b981;
-    --color-success-hover: #059669;
-    --color-warning: #f59e0b;
-    --color-danger: #ef4444;
-    --color-danger-hover: #dc2626;
+    /* iOS systemBlue, systemGreen, systemOrange, systemRed */
+    --color-primary: #007AFF;
+    --color-primary-hover: #0066CC;
+    --color-success: #34C759;
+    --color-success-hover: #28A745;
+    --color-warning: #FF9500;
+    --color-warning-hover: #E68600;
+    --color-danger: #FF3B30;
+    --color-danger-hover: #D70015;
 
-    --bg-page: #f4f6fb;
-    --bg-surface: #ffffff;
-    --bg-surface-alt: #f9fafb;
-    --text-default: #1f2937;
-    --text-muted: #6b7280;
-    --border-soft: rgba(0, 0, 0, 0.08);
-    --border-strong: rgba(0, 0, 0, 0.16);
-    --shadow-card: 0 4px 14px rgba(0, 0, 0, 0.06);
-    --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.25);
+    /* iOS Settings grouped background */
+    --bg-page: #F2F2F7;
+    --bg-surface: #FFFFFF;
+    --bg-surface-alt: #F9F9FB;
+    --bg-vibrancy: rgba(255, 255, 255, 0.72);
 
-    --radius-card: 10px;
-    --radius-control: 8px;
-    --transition-fast: background .15s ease, transform .05s ease, border-color .15s ease, box-shadow .15s ease;
+    --text-default: #1C1C1E;
+    --text-secondary: #3C3C43;
+    --text-muted: #8E8E93;
+    --text-on-fill: #FFFFFF;
+
+    /* iOS hairline / separator */
+    --border-soft: rgba(60, 60, 67, 0.12);
+    --border-strong: rgba(60, 60, 67, 0.22);
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
+    --shadow-modal: 0 30px 80px rgba(0, 0, 0, 0.28);
+    --focus-ring: 0 0 0 4px rgba(0, 122, 255, 0.22);
+
+    --radius-card: 14px;
+    --radius-control: 10px;
+    --radius-pill: 999px;
+    --transition-fast: background-color .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .08s ease;
+
+    /* SF Pro stack — fallback al sistema */
+    --font-stack: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
 body.dark-mode {
-    --bg-page: #0f1218;
-    --bg-surface: #1f2330;
-    --bg-surface-alt: #262a39;
-    --text-default: #e6e8ef;
-    --text-muted: #9ca3af;
-    --border-soft: rgba(255, 255, 255, 0.10);
-    --border-strong: rgba(255, 255, 255, 0.18);
-    --shadow-card: 0 4px 14px rgba(0, 0, 0, 0.5);
-    --focus-ring: 0 0 0 3px rgba(96, 165, 250, 0.35);
+    /* iOS true-dark grouped */
+    --bg-page: #000000;
+    --bg-surface: #1C1C1E;
+    --bg-surface-alt: #2C2C2E;
+    --bg-vibrancy: rgba(28, 28, 30, 0.72);
+
+    --text-default: #FFFFFF;
+    --text-secondary: rgba(235, 235, 245, 0.78);
+    --text-muted: rgba(235, 235, 245, 0.50);
+
+    --border-soft: rgba(84, 84, 88, 0.32);
+    --border-strong: rgba(84, 84, 88, 0.50);
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.6);
+    --shadow-modal: 0 30px 80px rgba(0, 0, 0, 0.7);
+    --focus-ring: 0 0 0 4px rgba(10, 132, 255, 0.35);
+
+    --color-primary: #0A84FF;
+    --color-primary-hover: #409CFF;
+    --color-success: #30D158;
+    --color-success-hover: #5BE074;
+    --color-warning: #FF9F0A;
+    --color-warning-hover: #FFB340;
+    --color-danger: #FF453A;
 }
 
 * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+html, body {
+    height: 100%;
 }
 
 body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: var(--font-stack);
+    font-size: 15px;
+    line-height: 1.45;
     margin: 0;
-    padding: 16px;
+    padding: 24px 20px 60px;
     background-color: var(--bg-page);
     color: var(--text-default);
     display: flex;
     flex-direction: column;
     align-items: center;
-    transition: background-color .2s ease, color .2s ease;
+    transition: background-color .25s ease, color .25s ease;
+    letter-spacing: -0.003em;
 }
 
 h1, h2, h3 {
     text-align: center;
-    margin: 12px 0;
     color: var(--text-default);
+    letter-spacing: -0.022em;
+    font-weight: 600;
 }
-h1 { font-size: 1.5em; }
-h2 { font-size: 1.3em; }
-h3 { font-size: 1.1em; }
+h1 { font-size: 1.6rem; margin: 18px 0 12px; }
+h2 { font-size: 1.25rem; margin: 14px 0 10px; }
+h3 { font-size: 1.05rem; margin: 12px 0 8px; }
+
+a {
+    color: var(--color-primary);
+    text-decoration: none;
+}
+a:hover { text-decoration: underline; }
 
 /* ============================================================
-   Tabelle
+   Layout: card "grouped" iOS style
    ============================================================ */
 .table-container {
-    margin-bottom: 20px;
     width: 100%;
-    overflow-x: auto;
+    margin-bottom: 24px;
     background-color: var(--bg-surface);
     border: 1px solid var(--border-soft);
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-card);
-    padding: 14px;
+    padding: 18px 20px;
+    overflow: hidden;
+}
+.table-container > table { overflow-x: auto; display: block; }
+@supports (display: table) {
+    .table-container > table { display: table; }
 }
 
+.product-search-container, .client-search-container,
+.date-filter-section, .note-section,
+.global-discount-section, .logo-section {
+    width: 100%;
+    margin-bottom: 16px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    padding: 16px 20px;
+}
+
+.checkbox-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: var(--text-default);
+}
+
+.installazione-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.installazione-cost {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    color: var(--text-default);
+}
+
+.global-discount-section, .date-filter-section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.global-discount-section input, .date-filter-section input {
+    width: 160px;
+}
+
+.note-section textarea {
+    width: 100%;
+    height: 110px;
+    padding: 12px 14px;
+    resize: vertical;
+}
+
+.logo-section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+/* ============================================================
+   Tabelle stile UITableView
+   ============================================================ */
 table {
     width: 100%;
     border-collapse: collapse;
-    margin-bottom: 10px;
     color: var(--text-default);
+    font-size: 0.92rem;
 }
 
 th, td {
-    border: 1px solid var(--border-soft);
-    padding: 8px;
+    border: none;
+    border-bottom: 1px solid var(--border-soft);
+    padding: 10px 12px;
     text-align: left;
     min-width: 100px;
+    vertical-align: middle;
+    background-color: transparent;
 }
 
-th {
-    background-color: var(--bg-surface-alt);
-    font-size: 0.9em;
+thead th {
+    border-bottom: 1px solid var(--border-strong);
+    font-size: 0.78rem;
     font-weight: 600;
-    color: var(--text-default);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    background-color: transparent;
+    padding: 8px 12px;
 }
 
-tbody tr:nth-child(even) td {
-    background-color: var(--bg-surface-alt);
-}
+tbody tr:last-child td { border-bottom: none; }
+
 tbody tr:hover td {
-    background-color: rgba(37, 99, 235, 0.06);
+    background-color: rgba(0, 122, 255, 0.05);
 }
 body.dark-mode tbody tr:hover td {
-    background-color: rgba(96, 165, 250, 0.10);
+    background-color: rgba(10, 132, 255, 0.10);
 }
 
 /* ============================================================
    Form / input
    ============================================================ */
-input, textarea, select, button {
-    font-family: inherit;
-    font-size: 1em;
-    color: var(--text-default);
-}
+input, textarea, select, button { font-family: inherit; font-size: 0.95rem; color: var(--text-default); }
 
 input[type="text"], input[type="number"], input[type="email"],
 input[type="tel"], input[type="url"], input[type="date"],
-textarea, select {
+input[type="search"], textarea, select {
     background-color: var(--bg-surface);
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-control);
-    padding: 8px 10px;
+    padding: 9px 12px;
     transition: var(--transition-fast);
+    color: var(--text-default);
 }
 
 input:focus, textarea:focus, select:focus {
@@ -141,50 +252,99 @@ input[readonly] {
 
 label {
     color: var(--text-default);
+    font-size: 0.92rem;
+}
+
+input[type="checkbox"] {
+    accent-color: var(--color-primary);
+    width: 16px; height: 16px;
+    vertical-align: middle;
+    margin-right: 6px;
 }
 
 /* ============================================================
-   Bottoni
+   iOS Switch (per il dark mode toggle)
+   ============================================================ */
+.darkmode-row {
+    display: flex;
+    justify-content: center;
+    margin: 16px 0 24px;
+}
+
+.ios-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    user-select: none;
+}
+.ios-switch__label {
+    font-weight: 500;
+    color: var(--text-default);
+}
+.ios-switch input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+    width: 0; height: 0;
+    margin: 0;
+}
+.ios-switch__track {
+    position: relative;
+    width: 51px;
+    height: 31px;
+    background-color: rgba(120, 120, 128, 0.32);
+    border-radius: var(--radius-pill);
+    transition: background-color .25s ease;
+    flex-shrink: 0;
+}
+.ios-switch__thumb {
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 27px; height: 27px;
+    background-color: #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.15), 0 1px 1px rgba(0,0,0,0.12);
+    transition: transform .25s ease;
+}
+.ios-switch input:checked ~ .ios-switch__track {
+    background-color: var(--color-success);
+}
+.ios-switch input:checked ~ .ios-switch__track .ios-switch__thumb {
+    transform: translateX(20px);
+}
+.ios-switch input:focus-visible ~ .ios-switch__track {
+    box-shadow: var(--focus-ring);
+}
+
+/* ============================================================
+   Bottoni "filled" stile iOS
    ============================================================ */
 .add-row-btn, .pdf-btn, .noleggio-button, .add-client-btn,
 .submit-client-btn, .apply-global-discount-btn, .save-btn,
 .load-btn, .export-btn, .print-btn {
     background-color: var(--color-success);
-    color: #ffffff;
-    padding: 10px 16px;
-    margin: 8px 5px 8px 0;
+    color: var(--text-on-fill);
+    padding: 11px 18px;
+    margin: 6px 6px 6px 0;
     border: none;
     border-radius: var(--radius-control);
     cursor: pointer;
-    font-size: 1em;
+    font-size: 0.95rem;
     font-weight: 600;
     width: 100%;
-    max-width: 250px;
+    max-width: 260px;
     text-align: center;
     transition: var(--transition-fast);
-    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    box-shadow: 0 1px 0 rgba(0,0,0,0.04);
+    -webkit-appearance: none;
+    appearance: none;
 }
 
 .add-row-btn:hover, .pdf-btn:hover, .noleggio-button:hover,
 .add-client-btn:hover, .submit-client-btn:hover,
-.apply-global-discount-btn:hover, .save-btn:hover,
-.load-btn:hover, .export-btn:hover, .print-btn:hover {
+.apply-global-discount-btn:hover {
     background-color: var(--color-success-hover);
-}
-
-.add-row-btn:active, .pdf-btn:active, .noleggio-button:active,
-.save-btn:active, .load-btn:active, .export-btn:active,
-.print-btn:active, .add-client-btn:active,
-.submit-client-btn:active, .apply-global-discount-btn:active {
-    transform: translateY(1px);
-}
-
-.add-row-btn:focus-visible, .pdf-btn:focus-visible,
-.noleggio-button:focus-visible, .save-btn:focus-visible,
-.load-btn:focus-visible, .export-btn:focus-visible,
-.print-btn:focus-visible {
-    outline: none;
-    box-shadow: var(--focus-ring);
 }
 
 .save-btn, .load-btn, .export-btn, .print-btn {
@@ -195,65 +355,96 @@ label {
     background-color: var(--color-primary-hover);
 }
 
+.add-row-btn:active, .pdf-btn:active, .noleggio-button:active,
+.save-btn:active, .load-btn:active, .export-btn:active,
+.print-btn:active, .add-client-btn:active,
+.submit-client-btn:active, .apply-global-discount-btn:active {
+    transform: scale(0.98);
+}
+
+.add-row-btn:focus-visible, .pdf-btn:focus-visible,
+.noleggio-button:focus-visible, .save-btn:focus-visible,
+.load-btn:focus-visible, .export-btn:focus-visible,
+.print-btn:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
 #notifyBtn {
     background-color: var(--color-warning);
-    color: #ffffff;
-    padding: 10px 16px;
-    margin: 10px 0;
+    color: var(--text-on-fill);
+    padding: 11px 18px;
+    margin: 0 0 16px;
     border: none;
     border-radius: var(--radius-control);
     cursor: pointer;
-    font-size: 1em;
+    font-size: 0.95rem;
     font-weight: 600;
-    width: 100%;
-    max-width: 250px;
+    width: auto;
+    max-width: 260px;
     text-align: center;
     transition: var(--transition-fast);
 }
-#notifyBtn:hover {
-    background-color: #d97706;
+#notifyBtn:hover { background-color: var(--color-warning-hover); }
+#notifyBtn:active { transform: scale(0.98); }
+#notifyBtn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* "Rimuovi" bottoncino tabella (inline rosso) */
+table button[onclick*="removeRow"] {
+    background-color: var(--color-danger) !important;
+    color: var(--text-on-fill) !important;
+    border-radius: 8px !important;
+    padding: 6px 12px !important;
+    font-weight: 600 !important;
+    font-size: 0.85em !important;
+    box-shadow: none !important;
+    transition: var(--transition-fast);
+}
+table button[onclick*="removeRow"]:hover {
+    background-color: var(--color-danger-hover) !important;
 }
 
 /* ============================================================
-   Modale "Aggiungi cliente"
+   Modale "Aggiungi cliente" — stile iOS sheet
    ============================================================ */
 .modal {
     display: none;
     position: fixed;
     z-index: 1000;
-    padding-top: 60px;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
+    inset: 0;
     overflow: auto;
-    background-color: rgba(15, 18, 24, 0.55);
-    backdrop-filter: blur(2px);
+    padding: 60px 16px 40px;
+    background-color: rgba(0, 0, 0, 0.45);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
 }
 
 .modal-content {
     background-color: var(--bg-surface);
     color: var(--text-default);
     margin: auto;
-    padding: 24px;
+    padding: 28px 24px 24px;
     border: 1px solid var(--border-soft);
-    width: 90%;
+    width: 100%;
     max-width: 520px;
-    border-radius: var(--radius-card);
-    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    border-radius: 18px;
+    box-shadow: var(--shadow-modal);
 }
 
 .modal-content h3 {
     text-align: left;
-    margin-bottom: 16px;
+    margin: 0 0 18px;
+    font-size: 1.25rem;
+    font-weight: 700;
 }
 
 .modal-content label {
     display: block;
-    margin-top: 10px;
-    font-weight: 600;
-    font-size: 0.9em;
+    margin-top: 12px;
+    font-weight: 500;
+    font-size: 0.85rem;
     color: var(--text-muted);
+    letter-spacing: 0.01em;
 }
 .modal-content input {
     width: 100%;
@@ -263,213 +454,233 @@ label {
 .close {
     color: var(--text-muted);
     float: right;
-    font-size: 28px;
-    font-weight: bold;
-    cursor: pointer;
+    font-size: 26px;
+    font-weight: 400;
     line-height: 1;
+    cursor: pointer;
+    padding: 0 6px;
+    border-radius: 50%;
 }
 .close:hover, .close:focus {
     color: var(--text-default);
+    background-color: rgba(120, 120, 128, 0.15);
     text-decoration: none;
 }
 
 /* ============================================================
-   Card "Simulatore noleggio"
+   Card "Simulatore noleggio" (premium)
    ============================================================ */
 .noleggio-container {
-    background: linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-surface-alt) 100%);
+    background: var(--bg-surface);
     border: 1px solid var(--border-soft);
-    border-left: 4px solid var(--color-primary);
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-card);
-    padding: 20px;
+    padding: 22px 24px;
     position: relative;
+    overflow: hidden;
+}
+.noleggio-container::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--color-primary), var(--color-success));
+    opacity: 0.9;
 }
 
 .noleggio-badge {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background-color: var(--color-primary);
-    color: #ffffff;
-    font-size: 0.78em;
+    background: rgba(0, 122, 255, 0.12);
+    color: var(--color-primary);
+    font-size: 0.78rem;
     font-weight: 700;
-    letter-spacing: 0.02em;
-    padding: 4px 10px;
-    border-radius: 999px;
-    margin-bottom: 8px;
+    letter-spacing: 0.01em;
+    padding: 5px 12px;
+    border-radius: var(--radius-pill);
+    margin-bottom: 4px;
 }
-.noleggio-badge::before { content: "✅"; }
+.noleggio-badge::before { content: "✓"; font-weight: 800; }
+body.dark-mode .noleggio-badge {
+    background: rgba(10, 132, 255, 0.20);
+    color: #66B2FF;
+}
+
+.noleggio-container h1 {
+    font-size: 1.35rem;
+    margin: 8px 0 14px;
+}
+
+.noleggio-option {
+    background-color: var(--bg-surface-alt);
+    border-radius: var(--radius-control);
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    font-size: 0.92rem;
+}
+.noleggio-option label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.input-group label {
+    align-self: center;
+    min-width: 130px;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
 
 .results {
-    margin-top: 14px;
-    padding: 12px 14px;
-    background-color: var(--bg-surface);
+    margin-top: 18px;
+    padding: 14px 16px;
+    background-color: var(--bg-surface-alt);
     border: 1px solid var(--border-soft);
     border-radius: var(--radius-control);
 }
 .results p {
-    font-size: 1em;
+    font-size: 0.95rem;
     margin: 6px 0;
     color: var(--text-default);
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
 }
-.results p em {
+.results p span:last-child {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+    font-weight: 600;
+    color: var(--text-default);
+}
+.results hr {
+    border: none;
+    border-top: 1px solid var(--border-soft);
+    margin: 10px 0;
+}
+.results em#notaTecnica {
     color: var(--text-muted);
+    font-style: normal;
+    font-size: 0.82rem;
+    display: block;
+    margin-top: 6px;
 }
 
 /* ============================================================
-   Sezioni varie
+   Totals
    ============================================================ */
 .totals-section {
-    margin-top: 20px;
+    margin-top: 24px;
     width: 100%;
-    max-width: 600px;
+    max-width: 640px;
     background-color: var(--bg-surface);
     border: 1px solid var(--border-soft);
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-card);
-    padding: 16px;
+    padding: 18px 22px;
 }
-
 .totals-section p {
-    font-size: 1.05em;
-    margin: 6px 0;
+    font-size: 1rem;
+    margin: 8px 0;
     color: var(--text-default);
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--border-soft);
+}
+.totals-section p:last-child { border-bottom: none; }
+.totals-section p span:last-child {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+    font-weight: 600;
 }
 
-.product-search-container, .client-search-container, .date-filter-section {
-    margin-bottom: 20px;
+/* ============================================================
+   Saved visits table
+   ============================================================ */
+#savedVisitsTable {
     width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+    font-size: 0.88rem;
 }
-
-.checkbox-group {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
+#savedVisitsTable th, #savedVisitsTable td {
+    border: none;
+    border-bottom: 1px solid var(--border-soft);
+    padding: 10px 12px;
+    text-align: left;
 }
-
-.installazione-section {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+#savedVisitsTable thead th {
+    border-bottom: 1px solid var(--border-strong);
+    background-color: transparent;
+    color: var(--text-muted);
+    font-size: 0.74rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
 }
+#savedVisitsTable tbody tr:last-child td { border-bottom: none; }
 
-.installazione-cost {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
+/* ============================================================
+   Misc
+   ============================================================ */
 .image-preview {
     max-width: 100px;
     max-height: 100px;
     margin-top: 10px;
     border: 1px solid var(--border-soft);
     border-radius: var(--radius-control);
-}
-
-.note-section {
-    margin-top: 20px;
-    width: 100%;
-}
-
-.note-section textarea {
-    width: 100%;
-    height: 100px;
-    padding: 10px;
-    resize: vertical;
-}
-
-.global-discount-section, .date-filter-section {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    width: 100%;
-}
-
-.global-discount-section input, .date-filter-section input {
-    width: 150px;
-    padding: 8px;
-}
-
-.logo-section {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 20px;
-    flex-wrap: wrap;
-    width: 100%;
-}
-
-#savedVisitsTable {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 20px;
-}
-#savedVisitsTable th, #savedVisitsTable td {
-    border: 1px solid var(--border-soft);
-    padding: 8px;
-    text-align: center;
-    font-size: 0.9em;
-}
-#savedVisitsTable th {
     background-color: var(--bg-surface-alt);
 }
-
-.hidden {
-    display: none;
-}
+.hidden { display: none; }
 
 /* ============================================================
    Responsive
    ============================================================ */
-@media screen and (max-width: 768px) {
-    body { padding: 10px; }
-    h1 { font-size: 1.3em; }
-    h2 { font-size: 1.15em; }
-    h3 { font-size: 1.0em; }
+@media (max-width: 768px) {
+    body { padding: 16px 12px 60px; font-size: 14px; }
+    h1 { font-size: 1.35rem; }
+    h2 { font-size: 1.1rem; }
+    h3 { font-size: 1rem; }
+    .table-container,
+    .product-search-container, .client-search-container,
+    .date-filter-section, .note-section,
+    .global-discount-section, .logo-section,
+    .noleggio-container,
+    .totals-section { padding: 14px 16px; }
+    .add-row-btn, .pdf-btn, .noleggio-button, .add-client-btn,
+    .submit-client-btn, .apply-global-discount-btn, .save-btn,
+    .load-btn, .export-btn, .print-btn {
+        padding: 10px 16px;
+        font-size: 0.92rem;
+    }
+    .installazione-cost { flex-direction: column; align-items: flex-start; }
+    .global-discount-section, .date-filter-section { flex-direction: column; align-items: stretch; }
+    .global-discount-section input, .date-filter-section input { width: 100%; margin-bottom: 8px; }
+    .image-preview { max-width: 80px; max-height: 80px; }
+    .modal { padding: 24px 12px; }
+    .modal-content { padding: 22px 18px; border-radius: 16px; }
+    .input-group label { min-width: auto; }
+}
 
+@media (max-width: 480px) {
+    th, td { padding: 8px 10px; font-size: 0.8rem; }
+    thead th { font-size: 0.7rem; }
     .add-row-btn, .pdf-btn, .noleggio-button, .add-client-btn,
     .submit-client-btn, .apply-global-discount-btn, .save-btn,
     .load-btn, .export-btn, .print-btn {
         padding: 9px 14px;
-        font-size: 0.95em;
+        font-size: 0.88rem;
     }
-    .installazione-cost {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-    .global-discount-section, .date-filter-section {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-    .global-discount-section input, .date-filter-section input {
-        width: 100%;
-        margin-bottom: 10px;
-    }
-    .image-preview { max-width: 80px; max-height: 80px; }
-    .modal-content { width: 95%; padding: 18px; }
-    .table-container { padding: 10px; }
-}
-
-@media screen and (max-width: 480px) {
-    th, td { padding: 6px; font-size: 0.85em; }
-    .add-row-btn, .pdf-btn, .noleggio-button, .add-client-btn,
-    .submit-client-btn, .apply-global-discount-btn, .save-btn,
-    .load-btn, .export-btn, .print-btn {
-        padding: 8px 12px;
-        font-size: 0.85em;
-    }
-    .image-preview { max-width: 60px; max-height: 60px; }
-    .checkbox-group label { font-size: 0.9em; }
+    .image-preview { max-width: 64px; max-height: 64px; }
 }
 
 /* ============================================================
    Stampa
    ============================================================ */
 @media print {
+    body { background-color: #ffffff; padding: 0; }
     body * { visibility: hidden; }
     #printableTable, #printableTable * { visibility: visible; }
     #printableTable {
@@ -478,14 +689,12 @@ label {
         top: 0;
         width: 100%;
     }
-    .no-print { display: none; }
+    .no-print, .ios-switch, #updateBanner, #notifyBtn { display: none !important; }
+    .table-container, .totals-section, .noleggio-container,
+    .product-search-container, .client-search-container,
+    .date-filter-section, .note-section,
+    .global-discount-section, .logo-section {
+        box-shadow: none !important;
+        border: 1px solid #ccc !important;
+    }
 }
-
-/* ============================================================
-   Dark mode — fix specifici per le aree non coperte dai token
-   ============================================================ */
-body.dark-mode .close { color: var(--text-muted); }
-body.dark-mode .close:hover { color: var(--text-default); }
-body.dark-mode #notifyBtn { background-color: #b45309; }
-body.dark-mode #notifyBtn:hover { background-color: #92400e; }
-body.dark-mode .results p em { color: var(--text-muted); }

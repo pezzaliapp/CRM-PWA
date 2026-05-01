@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-    <meta name="theme-color" content="#2563eb"/>
+    <meta name="theme-color" content="#007AFF"/>
     <meta name="description" content="CRM PWA per la gestione di visite, ordini e preventivi del commerciale d'officina, con simulatore canoni di locazione operativa BCC Rent&amp;Lease.">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -21,13 +21,15 @@
 <body>
     <div id="updateBanner" class="hidden no-print" role="status" aria-live="polite"
          style="display:none; position:sticky; top:0; left:0; right:0; z-index:9999;
-                background:#2563eb; color:#fff; padding:10px 16px; text-align:center;
-                font-weight:600; box-shadow:0 2px 8px rgba(0,0,0,.15);
-                align-items:center; justify-content:center; gap:12px;">
+                background:#007AFF; color:#fff; padding:11px 18px; text-align:center;
+                font-weight:600; font-size:0.92rem; letter-spacing:-0.01em;
+                box-shadow:0 4px 16px rgba(0,0,0,.18);
+                align-items:center; justify-content:center; gap:14px;
+                font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Roboto,sans-serif;">
         <span>È disponibile una nuova versione dell'app.</span>
         <button type="button" onclick="reloadForUpdate()"
-                style="background:#fff; color:#2563eb; border:none; padding:6px 14px;
-                       border-radius:6px; font-weight:700; cursor:pointer;">Ricarica ora</button>
+                style="background:#fff; color:#007AFF; border:none; padding:6px 14px;
+                       border-radius:999px; font-weight:600; cursor:pointer; font-size:0.85rem;">Ricarica ora</button>
     </div>
 
     <button id="notifyBtn" class="no-print">Abilita notifiche</button>
@@ -44,9 +46,13 @@
             <button onclick="document.getElementById('importJSONFile').click()" class="export-btn no-print">Importa Visite da JSON</button>
         </div>
 
-        <div style="text-align: center; margin: 20px;">
-            <label>
-                <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode()"> Abilita Modalità Scura
+        <div class="darkmode-row">
+            <label class="ios-switch" for="darkModeToggle">
+                <span class="ios-switch__label">Modalità scura</span>
+                <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode()">
+                <span class="ios-switch__track" aria-hidden="true">
+                    <span class="ios-switch__thumb"></span>
+                </span>
             </label>
         </div>
 
