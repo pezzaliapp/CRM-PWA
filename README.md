@@ -1,146 +1,125 @@
-# CRM PWA – La Bibbia del Venditore
+# CRM PWA · La Bibbia del Venditore
 
-Benvenuto/a! Questa applicazione **Progressive Web App (PWA)** è progettata per gestire in modo efficiente **visite, preventivi, ordini** e altre funzionalità tipiche di un CRM (Customer Relationship Management). Il tutto è ottimizzato per l’uso su vari dispositivi (desktop, tablet, smartphone) e include il supporto **offline** grazie al Service Worker.
+Applicazione **Progressive Web App** per la gestione di **visite, ordini e preventivi** del commerciale d'officina. Funziona offline, salva i dati in `localStorage`, esporta in Excel/CSV/JSON/PDF e include un **simulatore di canoni di locazione operativa** allineato al simulatore BCC Rent&Lease.
 
-> **Nota**: Questo software è distribuito sotto **Licenza MIT** – © Alessandro Pezzali 2025.
+> **Licenza MIT** · © Alessandro Pezzali 2025–2026
 
 ---
 
 ## Sommario
 
-1. [Caratteristiche principali](#caratteristiche-principali)  
-2. [Struttura del progetto](#struttura-del-progetto)  
-3. [Setup e Installazione](#setup-e-installazione)  
-4. [Funzionamento](#funzionamento)  
-5. [FAQ e Troubleshooting](#faq-e-troubleshooting)  
-6. [Crediti](#crediti)  
-7. [Licenza](#licenza)
+1. [Caratteristiche principali](#caratteristiche-principali)
+2. [Struttura del progetto](#struttura-del-progetto)
+3. [Coefficienti BCC · Aprile 2026](#coefficienti-bcc--aprile-2026)
+4. [Setup e installazione](#setup-e-installazione)
+5. [Funzionamento](#funzionamento)
+6. [FAQ e troubleshooting](#faq-e-troubleshooting)
+7. [Crediti](#crediti)
+8. [Licenza](#licenza)
 
 ---
 
 ## Caratteristiche principali
 
-- **Gestione delle visite**: Crea, modifica e archivia le visite commerciali.  
-- **Funzionalità CRM**: Salva nuovi clienti (o potenziali), caricali da CSV e gestiscine i dati.  
-- **Gestione prodotti**: Carica prodotti da CSV, aggiungili alla tabella ordini/preventivi e applica sconti.  
-- **Esportazione dati**: Esporta in Excel, CSV e JSON, con la possibilità di filtrare per data.  
-- **Simulatore noleggio**: Calcola importi, rate e costi giornalieri/orari di noleggio.  
-- **Genera PDF**: Crea un PDF personalizzato di ordine o preventivo, con possibilità di includere immagini, link e un report di noleggio.  
-- **Supporto offline**: Grazie al Service Worker, puoi usare l’app anche senza connessione; se una risorsa non è in cache, viene mostrata la pagina offline.  
-- **Dark Mode**: Possibilità di attivare una modalità scura.
+- **Gestione visite/ordini**: crea, modifica, archivia, riapre visite e ordini commerciali (storage in `localStorage`).
+- **Anagrafica clienti**: import CSV clienti potenziali, modifica inline, modale "Aggiungi cliente".
+- **Catalogo prodotti**: import CSV prodotti, ricerca, multi-selezione, sconto riga + sconto globale.
+- **Trasporto e installazione**: gestione a forfait o per riga, con porto franco/assegnato.
+- **Esportazione**: Excel (xlsx), CSV per Google My Maps, JSON simmetrico (export/import), PDF multi-pagina.
+- **Simulatore canoni di locazione operativa** (BCC Rent&Lease):
+  - Coefficienti **Aprile 2026** a 6 fasce di importo
+  - Modalità **mensile** o **trimestrale**
+  - **VR (Valore di Riacquisto)** per durata
+  - Importo finanziato, fascia applicata, nota tecnica
+- **Offline-first**: service worker versionato con strategia per tipo di risorsa + banner di aggiornamento.
+- **Dark mode** persistente.
 
 ---
 
 ## Struttura del progetto
 
-Nel repository sono presenti i seguenti file e cartelle principali:
+```
 .
-├── index.html                # Entry point dell’app PWA
-├── styles.css                # Foglio di stile principale
-├── app.js                    # Logica e funzionalità JavaScript
-├── manifest.json             # Manifest PWA
-├── service-worker.js         # Service Worker per il supporto offline
-├── offline.html              # Pagina di fallback in assenza di rete
-├── icons
-│   ├── icons_crm-192x192.png  # Icona PWA 192x192
-│   └── icons_crm-512x512.png  # Icona PWA 512x512
-└── README.md                 # Questo file di documentazione
-### Breve descrizione di ciascun file
-
-- **index.html**  
-  Contiene la struttura di base della pagina web, i riferimenti ai file CSS e JS, e la definizione di vari elementi (tabelle, form, pulsanti, ecc.).
-
-- **styles.css**  
-  Include le regole di stile (responsive design, dark mode, layout tabella, bottoni, modali ecc.).
-
-- **app.js**  
-  Contiene tutta la logica dell'applicazione, tra cui:
-  - Caricamento CSV (prodotti e clienti potenziali)  
-  - Calcolo sconti e costi  
-  - Gestione delle visite / ordini (salvataggio su LocalStorage e modifica/eliminazione)  
-  - Generazione del PDF  
-  - Supporto per la Dark Mode  
-  - Altre funzionalità CRM
-
-- **manifest.json**  
-  Definisce i metadati per la PWA (nome, icone, colori, modalità di visualizzazione). Grazie a questo file, l’app può essere installata su dispositivi mobili e desktop.
-
-- **service-worker.js**  
-  Registra e gestisce la cache dei file principali e la pagina `offline.html`. Se l’utente è offline, fornisce le risorse già in cache o, se non sono disponibili, mostra la pagina di fallback.
-
-- **offline.html**  
-  Schermata di fallback: se l’utente tenta di navigare verso risorse non disponibili senza connessione, visualizzerà questa pagina.
-
-- **icons/**  
-  Cartella con le icone `.png` che vengono utilizzate dal manifest per l’installazione su vari dispositivi.
+├── index.html            # Entry point, struttura DOM, link a script e manifest
+├── styles.css            # Foglio di stile (light + dark mode)
+├── app.js                # Logica applicativa (vanilla JS)
+├── service-worker.js     # SW versionato (networkFirst/staleWhileRevalidate/cacheFirst)
+├── manifest.json         # Manifest PWA
+├── offline.html          # Fallback offline
+├── icons/                # Icone PWA 192/512
+├── REPORT_MODIFICHE.md   # Dettaglio della release corrente
+├── CHANGELOG.md          # Storico release
+└── README.md             # Questo file
+```
 
 ---
 
-## Setup e Installazione
+## Coefficienti BCC · Aprile 2026
 
-1. **Clona o scarica** questo repository sul tuo computer:
-   ```bash
-   git clone https://github.com/pezzaliapp/CRM-PWA.git
-2.	Apri la cartella del progetto e verifica di avere tutti i file elencati nella struttura.
-3.	Apri il file index.html in un browser moderno (Chrome, Firefox, Edge, Safari…) oppure usa un server di sviluppo (ad esempio Live Server per Visual Studio Code).
-4.	Abilita il Service Worker: Quando la pagina è servita da un server locale (o remoto con HTTPS), si attiverà automaticamente il Service Worker.
-5.	Verifica la corretta installazione:
-	•	Apri gli strumenti per sviluppatori del browser (F12).
-	•	Vai nella sezione Application (Chrome) o Storage (Firefox).
-	•	Controlla la registrazione del Service Worker e la presenza della cache (ad esempio, “crm-pwa-cache-v1”).
+Il simulatore di noleggio usa la tabella di coefficienti BCC Rent&Lease aggiornata ad **Aprile 2026**, con 6 fasce di importo e supporto sia per la modalità **mensile** che **trimestrale**. Ogni durata ha il suo **VR (Valore di Riacquisto) percentuale**:
 
-FAQ e Troubleshooting
-	•	Perché non funziona offline su localhost?
-Il Service Worker richiede che i file siano serviti via HTTPS (o localhost con un server locale). Assicurati di usare un server statico (ad esempio live-server o simili).
-	•	Come faccio a resettare i dati (clienti, visite…) salvati?
-Elimina i dati dal LocalStorage del browser. Puoi farlo nelle Application > Storage (su Chrome) o dalle impostazioni del browser.
-	•	La generazione del PDF non funziona su un browser specifico.
-Verifica che le librerie jspdf e jspdf-autotable siano incluse correttamente. Alcune versioni di Safari o browser meno recenti potrebbero non essere supportate.
-	•	Posso installare la PWA su smartphone? Sì. Se apri index.html via HTTPS, comparirà un prompt (o un’icona) per aggiungere l’app alla schermata Home 			(Android/Chrome) oppure, su iOS/Safari, segui le istruzioni per l’installazione.
+| Durata | 12 | 18 | 24 | 36 | 48 | 60 |
+|---|---|---|---|---|---|---|
+| VR % | 10% | 5% | 3% | 1% | 1% | 1% |
 
-Crediti
-	•	jsPDF e jspdf-autotable per la generazione di PDF.
-	•	xlsx per la lettura e scrittura di file Excel.
-	•	Icone .png create internamente o da risorse open-source.
-	•	Tutti i contributori che hanno testato e suggerito miglioramenti per questa PWA.
+L'importo finanziato è calcolato come `importo − VR €`. La rata è ricavata moltiplicando l'importo per il coefficiente della fascia e durata scelte.
 
-Licenza
-
-Questo progetto è rilasciato sotto Licenza MIT – © Alessandro Pezzali 2025.
-
-Buon lavoro e buona vendita!
-Sfrutta la tua PWA “CRM – La Bibbia del Venditore” per gestire al meglio i tuoi clienti, le tue visite e i tuoi ordini.
-
-### 8. Creazione della Cartella `icons`
-
-Assicurati di avere una cartella chiamata `icons` nella radice del tuo progetto e di inserire all'interno i file delle icone:
-icons/
-├── icons_crm-192x192.png
-└── icons_crm-512x512.png
-
-#### Come Creare la Cartella su GitHub
-
-Se stai utilizzando GitHub, puoi creare la cartella `icons` e aggiungere i file seguendo questi passaggi:
-
-1. **Vai al tuo repository** su GitHub.
-2. **Clicca su "Add file"** e poi su **"Upload files"**.
-3. **Trascina la cartella `icons`** con i file `icons_crm-192x192.png` e `icons_crm-512x512.png` all'interno dell'area di upload.
-4. **Commit** i file al repository.
+In ogni preventivo PDF compare una **nota tecnica** che cita la fonte e l'orizzonte temporale dei coefficienti. La tabella completa, gli helper JS e gli smoke test sono in `COEFFICIENTI_AGGIORNATI.md` (cartella di riferimento del progetto).
 
 ---
 
-### Note Finali
+## Setup e installazione
 
-- **Funzione `parseEuropeanFloat` Correttamente Implementata**: Ora, la funzione `parseEuropeanFloat` rimuove tutti i punti (considerati come separatori delle migliaia) e sostituisce la virgola con un punto (decimale), garantendo che valori come `3.200€` vengano interpretati correttamente come `3200`.
+```bash
+git clone https://github.com/pezzaliapp/CRM-PWA.git
+cd CRM-PWA
+```
 
-- **Valori Trasporto a Forfait e Installazione a Forfait**: I campi `trasportoForfait` e `installazioneForfait` ora accettano input formattati in stile europeo e vengono trattati correttamente nel calcolo dei totali.
+L'app è **vanilla** (HTML + CSS + JS), nessun build step. Per usarla in locale serve un server statico (il service worker richiede HTTP/HTTPS, non `file://`). Esempi:
 
-- **Importazione del Totale Articoli nel Simulatore di Noleggio**: La funzione `useTotal()` è stata rivista per importare correttamente il totale articoli nel campo `importo`, senza causare errori di parsing.
+```bash
+# Python
+python3 -m http.server 8080
 
-- **Separa completamente i file HTML, CSS e JS**: Ora il progetto è ben organizzato, con file separati per la struttura, lo stile e la logica dell'applicazione.
+# Node (npx)
+npx http-server -p 8080
+```
 
-- **Supporto Offline**: Il `service-worker.js` gestisce correttamente la cache e fornisce la pagina `offline.html` quando necessario.
+Apri poi `http://localhost:8080` nel browser. Per testare il banner di aggiornamento: cambia `CACHE_NAME` in `service-worker.js`, ricarica due volte e verifica che compaia la notifica "È disponibile una nuova versione".
 
-- **Licenza MIT**: La PWA è distribuita sotto Licenza MIT, con il credito appropriato.
+Per il deploy basta GitHub Pages o qualunque servizio di hosting statico HTTPS.
 
-   
+---
+
+## Funzionamento
+
+- **Caricamento dati**: importa CSV clienti potenziali e CSV prodotti dai relativi pulsanti. I dati vengono salvati in `localStorage` e ricaricati al refresh.
+- **Riempimento preventivo**: cerca un prodotto, multi-selezionalo, premi "Aggiungi al preventivo". Modifica quantità, sconto riga, prezzo, trasporto e installazione su ogni riga. Lo sconto globale e i forfait di trasporto/installazione si applicano in fondo.
+- **Salvataggio**: "Salva Visita/Ordine" archivia il preventivo nello storico. "Richiama Visite" riapre la lista, da dove puoi modificare o eliminare le voci.
+- **Simulatore noleggio**: inserisci l'importo (o usa "Usa Totale Preventivo"), scegli durata e modalità, premi "Calcola". Vedrai rata, fascia, VR, importo finanziato e nota.
+- **PDF**: genera un PDF multi-pagina del preventivo, con sezioni opzionali (immagini/link, report noleggio).
+- **Esporta**: Excel, CSV per My Maps, JSON. Reimporta il JSON per ripristinare lo stato.
+
+---
+
+## FAQ e troubleshooting
+
+- **Perché non funziona offline su `file://`?** Il service worker richiede HTTP/HTTPS. Usa un server locale (`python3 -m http.server`).
+- **Come resetto i dati?** Cancella `localStorage` dagli strumenti per sviluppatori del browser (Application → Storage).
+- **Il PDF è bianco / non si genera.** Controlla che la connessione abbia raggiunto le CDN di jsPDF/jspdf-autotable la prima volta (poi sono in cache).
+- **L'app non si aggiorna anche se ho deployato.** Il service worker servirà la versione cached finché `CACHE_NAME` non cambia. Bumpa la data nel nome (es. `crm-pwa-v2026-MM-DD`) e i client vedranno il banner "Ricarica ora" al prossimo accesso online.
+- **Posso installarla su iPhone?** Sì: Safari → Condividi → "Aggiungi a schermata Home".
+
+---
+
+## Crediti
+
+- [jsPDF](https://github.com/parallax/jsPDF) e [jspdf-autotable](https://github.com/simonbengtsson/jsPDF-AutoTable) per il PDF.
+- [SheetJS / xlsx](https://github.com/SheetJS/sheetjs) per Excel.
+- Coefficienti BCC: simulatore Rent&Lease, Release 02 (Aprile 2026).
+
+---
+
+## Licenza
+
+Distribuito sotto **Licenza MIT** — © Alessandro Pezzali 2025–2026.
