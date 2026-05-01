@@ -1515,3 +1515,22 @@ function reloadForUpdate() {
 }
 
 registerServiceWorker();
+
+// ============================================================
+//  Modale "Aggiungi cliente": ESC + click outside per chiudere
+// ============================================================
+
+window.addEventListener("keydown", (evt) => {
+    if (evt.key !== "Escape") return;
+    const modal = document.getElementById("addClientModal");
+    if (modal && modal.style.display === "block") {
+        closeAddClientModal();
+    }
+});
+
+window.addEventListener("click", (evt) => {
+    const modal = document.getElementById("addClientModal");
+    if (modal && evt.target === modal) {
+        closeAddClientModal();
+    }
+});
